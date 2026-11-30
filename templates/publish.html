@@ -1,38 +1,53 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-    <meta charset="utf-8">
-    <title>发布招领</title>
-</head>
-<body>
-    <h1>发布招领</h1>
+{% extends "base.html" %}
 
-    <form method="post" enctype="multipart/form-data">
-        <label for="photo">物品照片</label>
-        <input id="photo" name="photo" type="file"
-               accept=".jpg,.jpeg,.png,.webp,.bmp" required>
-        <p>
-    <label for="found_on">拾取日期（选填）</label>
-    <input id="found_on" name="found_on" type="date">
-</p>
-<p>
-    <label for="found_area">拾取地点（选填）</label>
-    <input id="found_area" name="found_area" type="text"
-           maxlength="100" placeholder="例如：主教 214 讲台处">
-</p>
-<button type="submit">发布招领</button>
-    </form>
+{% block title %}发布招领 · 校园失物招领{% endblock %}
+
+{% block content %}
+<div class="container publish-page">
+    <a class="text-link back-link" href="{{ url_for('search.search_page') }}"><span aria-hidden="true">←</span> 返回搜索</a>
+    <div class="page-heading">
+        <h1>发布招领</h1>
+        <p>上传一张清晰的物品照片，帮助失主在搜索中识别它。</p>
+    </div>
 
     {% if error %}
-        <p>{{ error }}</p>
+    <p class="notice notice-error" role="alert">{{ error }}</p>
     {% endif %}
 
     {% if metadata %}
-        <p>发布成功，物品编号：{{ item_id }}</p>
-        <p>拍摄时间：{{ metadata.captured_at or "未记录" }}</p>
-        <p>GPS：{{ "有记录" if metadata.latitude is not none else "未记录" }}</p>
+    <section class="notice notice-success" aria-labelledby="publish-success-title">
+        <h2 id="publish-success-title">发布成功，物品编号 #{{ item_id }}</h2>
+        <dl class="details">
+            <div><dt>拍摄时间</dt><dd>{{ metadata.captured_at or "未记录" }}</dd></div>
+            <div><dt>GPS</dt><dd>{{ "有记录" if metadata.latitude is not none else "未记录" }}</dd></div>
+        </dl>
+    </section>
     {% endif %}
 
-    <a href="{{ url_for('search.search_page') }}">返回搜索</a>
-</body>
-</html>
+    <form class="panel publish-form" method="post" action="{{ url_for('publish.publish_page') }}" enctype="multipart/form-data">
+        <div class="field upload-field">
+            <label for="photo">物品照片 <span>必填</span></label>
+            <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp,.bmp"
+                   aria-describedby="photo-hint" required>
+            <p id="photo-hint" class="field-hint">支持 JPG、JPEG、PNG、WebP、BMP 格式。</p>
+        </div>
+        <div class="publish-details">
+            <div class="field">
+                <label for="found_on">拾取日期 <span>选填</span></label>
+                <input id="found_on" name="found_on" type="date">
+            </div>
+            <div class="field">
+                <label for="found_area">拾取地点 <span>选填</span></label>
+                <input id="found_area" name="found_area" type="text"
+                       maxlength="100" placeholder="例如：主教 214 讲台处">
+            </div>
+        </div>
+        <div class="publish-actions">
+            <button class="button" type="submit">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M5 16v4h14v-4"/></svg>
+                发布招领
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

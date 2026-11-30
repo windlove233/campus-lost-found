@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}校园失物招领{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='brand.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('search.search_page') }}">
+                <img class="brand-mark" src="{{ url_for('static', filename='brand.svg') }}" alt="" width="36" height="36">
+                <span>校园失物招领</span>
+            </a>
+            <nav class="site-nav" aria-label="主导航">
+                <a href="{{ url_for('search.search_page') }}"{% if request.endpoint == 'search.search_page' %} aria-current="page"{% endif %}>首页</a>
+                <a href="{{ url_for('publish.publish_page') }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>发布招领</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span class="footer-brand">校园失物招领</span>
+            <span>Python 课程项目</span>
+        </div>
+    </footer>
+</body>
+</html>
