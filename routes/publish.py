@@ -1,19 +1,25 @@
 from datetime import date
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, g, redirect, render_template, request, url_for
 from mysql.connector import Error
 from PIL import Image
 
 from found_items import publish_found_item
+from routes.accounts import check_csrf
 
 publish_bp = Blueprint("publish", __name__)
 
 
 @publish_bp.route("/publish", methods=["GET", "POST"])
 def publish_page():
+    if g.account_unavailable:
+        return render_template("publish.html", error="暂时无法确认登录身份，请稍后再试。"), 503
+    if g.account is None:
+        return redirect(url_for("accounts.login_page", intent="publish"), code=303)
     if request.method == "GET":
         return render_template("publish.html")
 
+    check_csrf()
     photo = request.files.get("photo")
     if photo is None or not photo.filename:
         return render_template("publish.html", error="请先选择一张照片。"), 400
@@ -32,7 +38,7 @@ def publish_page():
     try:
         with Image.open(photo.stream, formats=["JPEG", "PNG", "WEBP", "BMP"]) as image:
             item_id, metadata = publish_found_item(
-                image, found_on=found_on, found_area=found_area
+                image, author_id=g.account["id"], found_on=found_on, found_area=found_area
             )
     except (OSError, Image.DecompressionBombError):
         return render_template("publish.html", error="照片无法读取或保存。"), 400

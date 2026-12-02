@@ -62,6 +62,7 @@
                     {% if item.description %}<p class="item-info">物品编号 #{{ item.id }}</p>{% endif %}
                     <p class="item-info">{{ item.found_area or "拾取地点未填写" }}</p>
                     <p class="item-info">{{ item.found_on or "拾取日期未填写" }}</p>
+                    <p class="item-author">发布人 {{ item.author_nickname or "未记录" }}{% if item.author_id %} · #{{ item.author_id }}{% endif %}</p>
                     {% if score is not none %}
                         <p class="item-score">图文相似度 {{ "%.4f"|format(score) }}</p>
                     {% endif %}

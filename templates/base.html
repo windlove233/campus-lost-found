@@ -25,9 +25,16 @@
             <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>
             校园失物招领
         </a>
-        <a class="button top-publish" href="{{ publish_url }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>
-            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>发布招领
-        </a>
+        <div class="header-actions">
+            {% if g.account %}
+                <a class="account-link" href="{{ url_for('accounts.profile_page') }}">{{ g.account.nickname }}</a>
+            {% else %}
+                <a class="account-link" href="{{ url_for('accounts.login_page') }}">学号登录</a>
+            {% endif %}
+            <a class="button top-publish" href="{{ publish_url }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>发布招领
+            </a>
+        </div>
     </header>
     <main class="shell" id="main-content" tabindex="-1">
         {% block content %}{% endblock %}

@@ -1,3 +1,12 @@
+CREATE TABLE IF NOT EXISTS student_accounts (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    student_no VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    nickname VARCHAR(40) NOT NULL,
+    password_hash VARCHAR(255) CHARACTER SET ascii NOT NULL,
+    UNIQUE KEY uq_student_no (student_no),
+    CONSTRAINT ck_student_no_digits CHECK (student_no <> '' AND student_no NOT REGEXP '[^0-9]')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE IF NOT EXISTS found_items (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     photo_name VARCHAR(100) NOT NULL,
@@ -6,8 +15,10 @@ CREATE TABLE IF NOT EXISTS found_items (
     found_area VARCHAR(100) NULL,
     photo_clues JSON NOT NULL,
     image_embedding VARBINARY(2048) NOT NULL,
+    author_id BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_found_photo (photo_name),
+    CONSTRAINT fk_found_author FOREIGN KEY (author_id) REFERENCES student_accounts (id),
     CONSTRAINT ck_found_embedding CHECK (OCTET_LENGTH(image_embedding) = 2048)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 

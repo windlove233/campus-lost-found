@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}我的账号 · 校园失物招领{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <div class="page-heading">
+        <h1>我的账号</h1>
+        {% if g.account %}<p>学号 {{ g.account.student_no }}</p>{% endif %}
+    </div>
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+    {% if saved %}<p class="notice notice-success" role="status">昵称已保存。</p>{% endif %}
+    {% if g.account %}
+    <form class="panel account-form" method="post" action="{{ url_for('accounts.profile_page') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+            <label for="nickname">昵称</label>
+            <input id="nickname" name="nickname" value="{{ g.account.nickname }}" maxlength="40"
+                   aria-describedby="nickname-hint" required>
+            <p id="nickname-hint" class="field-hint">招领卡片对外显示昵称和账号编号。</p>
+        </div>
+        <button class="button" type="submit">保存昵称</button>
+    </form>
+    {% endif %}
+    <form class="logout-form" method="post" action="{{ url_for('accounts.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button secondary-button" type="submit">退出登录</button>
+    </form>
+</div>
+{% endblock %}

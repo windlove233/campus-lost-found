@@ -22,7 +22,10 @@
     </section>
     {% endif %}
 
+    {% if g.account %}
     <form class="panel publish-form" method="post" action="{{ url_for('publish.publish_page') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p class="field-hint">发布人 {{ g.account.nickname }}</p>
         <div class="field">
             <p class="field-label">物品照片 <span>必填</span></p>
             <div class="upload-box">
@@ -51,5 +54,6 @@
         </div>
         <button class="button" type="submit">发布招领</button>
     </form>
+    {% endif %}
 </div>
 {% endblock %}
