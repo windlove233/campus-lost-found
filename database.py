@@ -46,6 +46,19 @@ def list_found_items():
             return cursor.fetchall()
 
 
+def list_recent_found_items():
+    sql = """
+        SELECT id, description, found_on, found_area
+        FROM found_items
+        ORDER BY id DESC
+        LIMIT 6
+    """
+    with connect_db() as connection:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(sql)
+            return cursor.fetchall()
+
+
 def get_found_photo_name(item_id: int) -> str | None:
     with connect_db() as connection:
         with connection.cursor() as cursor:

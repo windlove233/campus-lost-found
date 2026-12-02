@@ -1,8 +1,9 @@
 from datetime import date
 
 from flask import Blueprint, abort, render_template, request, send_from_directory
+from mysql.connector import Error
 
-from database import get_found_photo_name, list_found_items
+from database import get_found_photo_name, list_found_items, list_recent_found_items
 from found_items import UPLOAD_DIR
 from image_search import rank_stored_items
 
@@ -23,11 +24,17 @@ def search_page():
     except ValueError:
         return render_template("search.html", **form, error="请填写有效的丢失日期。"), 400
 
-    results = (
-        rank_stored_items(query, list_found_items(), lost_on=lost_on, lost_area=lost_area or None)
-        if query else []
-    )
-    return render_template("search.html", **form, results=results)
+    if query:
+        results = rank_stored_items(
+            query, list_found_items(), lost_on=lost_on, lost_area=lost_area or None
+        )
+        return render_template("search.html", **form, entries=results)
+
+    try:
+        recent = list_recent_found_items()
+    except (Error, KeyError):
+        return render_template("search.html", **form, unavailable=True)
+    return render_template("search.html", **form, entries=[(item, None) for item in recent])
 
 
 @search_bp.get("/found-photos/<int:item_id>")

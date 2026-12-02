@@ -3,34 +3,41 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6fa">
     <title>{% block title %}校园失物招领{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='brand.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block scripts %}{% endblock %}
 </head>
 <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon-library" aria-hidden="true">
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.5 15.5 4.5 4.5"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/></symbol>
+        <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-4 3 2 4-5 5 5"/></symbol>
+    </svg>
+    {% set home_url = url_for('search.search_page') %}
+    {% set publish_url = url_for('publish.publish_page') %}
     <a class="skip-link" href="#main-content">跳到主要内容</a>
-    <header class="site-header">
-        <div class="container header-inner">
-            <a class="brand" href="{{ url_for('search.search_page') }}">
-                <img class="brand-mark" src="{{ url_for('static', filename='brand.svg') }}" alt="" width="36" height="36">
-                <span>校园失物招领</span>
-            </a>
-            <nav class="site-nav" aria-label="主导航">
-                <a href="{{ url_for('search.search_page') }}"{% if request.endpoint == 'search.search_page' %} aria-current="page"{% endif %}>首页</a>
-                <a href="{{ url_for('publish.publish_page') }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>发布招领</a>
-            </nav>
-        </div>
+    <header class="top shell">
+        <a class="brand" href="{{ home_url }}">
+            <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>
+            校园失物招领
+        </a>
+        <a class="button top-publish" href="{{ publish_url }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>发布招领
+        </a>
     </header>
-
-    <main id="main-content" tabindex="-1">
+    <main class="shell" id="main-content" tabindex="-1">
         {% block content %}{% endblock %}
     </main>
-
-    <footer class="site-footer">
-        <div class="container footer-inner">
-            <span class="footer-brand">校园失物招领</span>
-            <span>Python 课程项目</span>
-        </div>
-    </footer>
+    <nav class="bottom" aria-label="快速操作">
+        <a href="{{ home_url }}#search-form"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>搜失物</a>
+        <a href="{{ home_url }}#catalog"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>看招领</a>
+        <a class="button" href="{{ publish_url }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>发布招领
+        </a>
+    </nav>
 </body>
 </html>
