@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}我的寻物 · 校园失物招领{% endblock %}
+
+{% block content %}
+<div class="publish-page">
+    <div class="page-heading">
+        <h1>我的寻物</h1>
+        <a class="button" href="{{ url_for('lost.new_report') }}">发布寻物</a>
+    </div>
+    <section class="claim-section" aria-label="寻物记录">
+        {% for report in reports %}
+        <a class="panel claim-panel claim-row" href="{{ url_for('lost.report_page', report_id=report.id) }}">
+            <strong>{{ report.description }}</strong>
+            {% if report.closed_at %}
+                <span>已找回</span>
+            {% elif report.unread_count %}
+                <span>{{ report.unread_count }} 条新线索</span>
+            {% else %}
+                <span>{{ report.clue_count }} 条可能的线索</span>
+            {% endif %}
+        </a>
+        {% else %}<p class="panel empty">还没有发布寻物。</p>{% endfor %}
+    </section>
+</div>
+{% endblock %}

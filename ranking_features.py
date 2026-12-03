@@ -3,16 +3,10 @@ from datetime import date
 import re
 import unicodedata
 
+from campus_places import PLACE_ALIASES
 
-BUILDING_ALIASES = {
-    "主教学楼": "主教学楼",
-    "主教楼": "主教学楼",
-    "主教": "主教学楼",
-    "图书馆": "图书馆",
-    "实验楼": "实验楼",
-}
-BUILDING_PATTERN = re.compile("|".join(map(re.escape, BUILDING_ALIASES)))
-ROOM_PATTERN = re.compile(r"(?<![A-Z0-9])([A-Z]?\d{3,4}[A-Z]?)(?![A-Z0-9楼层])")
+BUILDING_PATTERN = re.compile("|".join(map(re.escape, sorted(PLACE_ALIASES, key=len, reverse=True))))
+ROOM_PATTERN = re.compile(r"(?<![A-Z0-9])((?:\d?[A-Z])?\d{3,4}[A-Z]?)(?![A-Z0-9楼层])")
 
 
 @dataclass(frozen=True)
@@ -40,7 +34,7 @@ def parse_location(value: str | None) -> CampusLocation:
     building = BUILDING_PATTERN.search(normalized)
     room = ROOM_PATTERN.search(normalized)
     return CampusLocation(
-        building=BUILDING_ALIASES[building.group()] if building else None,
+        building=PLACE_ALIASES[building.group()] if building else None,
         room=room.group(1) if room else None,
     )
 

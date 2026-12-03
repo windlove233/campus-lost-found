@@ -44,16 +44,28 @@ def check_csrf():
 @accounts_bp.route("/login", methods=["GET", "POST"])
 def login_page():
     publish = request.values.get("intent") == "publish"
-    destination = url_for("publish.publish_page" if publish else "accounts.profile_page")
+    lost_destination = {
+        "lost": "lost.dashboard",
+        "lost_new": "lost.new_report",
+    }.get(request.values.get("intent"))
+    lost_intent = request.values.get("intent") if lost_destination else None
+    claim_item = request.values.get("item_id", type=int) if request.values.get("intent") == "claim" else None
+    if claim_item is not None and 1 <= claim_item < 2**64:
+        destination = url_for("claims.item_page", item_id=claim_item)
+    else:
+        claim_item = None
+        destination = url_for(lost_destination or ("publish.publish_page" if publish else "accounts.profile_page"))
     if request.method == "GET":
         if g.account:
             return redirect(destination)
-        return render_template("login.html", student_no="", publish=publish)
+        return render_template("login.html", student_no="", publish=publish, claim_item=claim_item,
+                               lost_intent=lost_intent)
 
     check_csrf()
     student_no = request.form.get("student_no", "").strip()
     password = request.form.get("password", "")
-    form = {"student_no": student_no, "publish": publish}
+    form = {"student_no": student_no, "publish": publish, "claim_item": claim_item,
+            "lost_intent": lost_intent}
     if not (student_no.isascii() and student_no.isdecimal() and len(student_no) <= 32):
         return render_template("login.html", **form, error="学号只能填写 1 到 32 位数字。"), 400
     if not 1 <= len(password) <= 256:

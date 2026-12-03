@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}寻物详情 · 校园失物招领{% endblock %}
+
+{% block content %}
+<div class="publish-page">
+    <a class="text-link back-link" href="{{ url_for('lost.dashboard') }}">我的寻物</a>
+    <div class="page-heading">
+        <h1>寻物详情</h1>
+        <p>{{ "已找回" if report.closed_at else "寻找中" }}</p>
+    </div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    <section class="panel claim-panel">
+        <p class="lost-description">{{ report.description }}</p>
+        <p class="item-info">丢失日期 {{ report.lost_on or "未填写" }}</p>
+        <p class="item-info">丢失地点 {{ report.lost_area or "未填写" }}</p>
+        {% if not report.closed_at %}
+        <div class="claim-actions">
+            <a class="button secondary-button" href="{{ url_for('lost.edit_page', report_id=report.id) }}">修改寻物</a>
+            <form method="post" action="{{ url_for('lost.finish_report', report_id=report.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="button" type="submit">我已找回，结束寻物</button>
+            </form>
+        </div>
+        {% endif %}
+    </section>
+    {% if not report.closed_at %}
+    <section class="claim-section" aria-labelledby="clues-title">
+        <h2 id="clues-title">可能的线索</h2>
+        {% for item, unread in clues %}
+        <article class="panel claim-panel lost-clue">
+            <img src="{{ url_for('search.found_photo', item_id=item.id) }}" alt="招领物品照片" loading="lazy">
+            <div>
+                <h3>{{ item.description or ("物品编号 #" ~ item.id) }}</h3>
+                {% if unread %}<p class="item-score">新线索</p>{% endif %}
+                <p class="item-info">拾取地点 {{ item.found_area or "未填写" }}</p>
+                <p class="item-info">拾取日期 {{ item.found_on or "未填写" }}</p>
+                <form method="post" action="{{ url_for('lost.view_clue', report_id=report.id, item_id=item.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="button secondary-button" type="submit">查看招领</button>
+                </form>
+            </div>
+        </article>
+        {% else %}<p class="panel empty">暂时没有匹配的招领，之后可回来查看。</p>{% endfor %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

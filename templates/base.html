@@ -41,7 +41,7 @@
     </main>
     <nav class="bottom" aria-label="快速操作">
         <a href="{{ home_url }}#search-form"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>搜失物</a>
-        <a href="{{ home_url }}#catalog"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>看招领</a>
+        <a href="{{ url_for('lost.dashboard') }}"{% if request.blueprint == 'lost' %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>我的寻物</a>
         <a class="button" href="{{ publish_url }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>
             <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>发布招领
         </a>

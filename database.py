@@ -17,17 +17,17 @@ def connect_db():
 
 def insert_found_item(
     photo_name: str, photo_clues: dict, embedding: bytes,
-    *, author_id: int, found_on=None, found_area=None,
+    *, author_id: int, found_on=None, found_area=None, pickup_area=None,
 ) -> int:
     sql = """
         INSERT INTO found_items
-            (photo_name, photo_clues, image_embedding, found_on, found_area, author_id)
-        VALUES (%s, %s, %s, %s, %s, %s)
+            (photo_name, photo_clues, image_embedding, found_on, found_area, author_id, pickup_area)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
     """
     with connect_db() as connection:
         with connection.cursor(prepared=True) as cursor:
             cursor.execute(
-                sql, (photo_name, json.dumps(photo_clues), embedding, found_on, found_area, author_id)
+                sql, (photo_name, json.dumps(photo_clues), embedding, found_on, found_area, author_id, pickup_area)
             )
             item_id = cursor.lastrowid
         connection.commit()
@@ -72,3 +72,11 @@ def get_found_photo_name(item_id: int) -> str | None:
             )
             row = cursor.fetchone()
             return row[0] if row else None
+
+
+def get_found_candidate(cursor, item_id):
+    cursor.execute("""
+        SELECT id, found_on, found_area, image_embedding
+        FROM found_items WHERE id = %s
+    """, (item_id,))
+    return cursor.fetchone()

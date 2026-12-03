@@ -25,10 +25,13 @@ def publish_page():
         return render_template("publish.html", error="请先选择一张照片。"), 400
 
     found_area = request.form.get("found_area", "").strip() or None
+    pickup_area = request.form.get("pickup_area", "").strip() or None
     raw_date = request.form.get("found_on", "").strip()
 
     if found_area and len(found_area) > 100:
         return render_template("publish.html", error="拾取地点最多 100 字。"), 400
+    if pickup_area and len(pickup_area) > 100:
+        return render_template("publish.html", error="领取地点最多 100 字。"), 400
 
     try:
         found_on = date.fromisoformat(raw_date) if raw_date else None
@@ -38,7 +41,8 @@ def publish_page():
     try:
         with Image.open(photo.stream, formats=["JPEG", "PNG", "WEBP", "BMP"]) as image:
             item_id, metadata = publish_found_item(
-                image, author_id=g.account["id"], found_on=found_on, found_area=found_area
+                image, author_id=g.account["id"], found_on=found_on, found_area=found_area,
+                pickup_area=pickup_area,
             )
     except (OSError, Image.DecompressionBombError):
         return render_template("publish.html", error="照片无法读取或保存。"), 400

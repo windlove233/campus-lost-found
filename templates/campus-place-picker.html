@@ -1,0 +1,20 @@
+{% macro campus_place_picker(field_id, label, value='', placeholder='如 图书馆 2 楼') %}
+<div class="field">
+    <label for="{{ field_id }}">{{ label }}</label>
+    <input id="{{ field_id }}" name="{{ field_id }}" value="{{ value }}" maxlength="100"
+           placeholder="{{ placeholder }}">
+    <div class="place-options" hidden>
+        <label class="place-picker-label" for="{{ field_id }}_preset">沙河校区常用地点</label>
+        <select id="{{ field_id }}_preset" data-place-field="{{ field_id }}">
+            <option value="">选地点，可补充门口或房间号</option>
+            {% for zone, places in campus_place_groups.items() %}
+                <optgroup label="{{ zone }}">
+                    {% for place in places %}
+                        <option value="{{ place }}">{{ place }}</option>
+                    {% endfor %}
+                </optgroup>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+{% endmacro %}

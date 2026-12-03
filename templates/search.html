@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% from "campus-place-picker.html" import campus_place_picker %}
 
 {% block scripts %}
-<script defer src="{{ url_for('static', filename='js/photo-details.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/campus-place-picker.js') }}"></script>
 {% endblock %}
 
 {% block content %}
@@ -31,13 +32,14 @@
                 <label for="lost_on">丢失日期</label>
                 <input id="lost_on" name="lost_on" type="date" value="{{ lost_on }}">
             </div>
-            <div class="field">
-                <label for="lost_area">丢失地点</label>
-                <input id="lost_area" name="lost_area" value="{{ lost_area }}" maxlength="100" placeholder="如 主教 214">
-            </div>
+            {{ campus_place_picker("lost_area", "丢失地点", lost_area, "如 东区主教学楼 214") }}
         </div>
     </details>
 </form>
+<div class="lost-links">
+    <a class="text-link" href="{{ url_for('lost.new_report', q=query or none, lost_on=lost_on or none, lost_area=lost_area or none) }}">发布寻物</a>
+    <a class="text-link" href="{{ url_for('lost.dashboard') }}">我的寻物</a>
+</div>
 
 <section class="catalog" id="catalog" aria-labelledby="catalog-title">
     <div class="section-heading">
@@ -57,7 +59,7 @@
         {% endif %}
         <div class="card-grid">
             {% for item, score in entries %}
-            <a class="card" href="{{ url_for('search.found_photo', item_id=item.id) }}">
+            <a class="card" href="{{ url_for('claims.item_page', item_id=item.id) }}">
                 <img class="card-image" src="{{ url_for('search.found_photo', item_id=item.id) }}"
                      alt="编号 {{ item.id }} 的物品照片" loading="lazy">
                 <div class="card-copy">
@@ -73,14 +75,6 @@
             </a>
             {% endfor %}
         </div>
-        <dialog id="photo-details" aria-labelledby="detail-title">
-            <div class="dialog-head">
-                <h2 id="detail-title"></h2>
-                <form method="dialog"><button class="close-button" aria-label="关闭">×</button></form>
-            </div>
-            <img class="detail-image" alt="">
-            <div class="detail-info"></div>
-        </dialog>
     {% elif min_cosine is defined %}
         <div class="panel empty">
             <p>没有图文相似度高于 {{ "%.4f"|format(min_cosine) }} 的物品。可以换个描述再搜。</p>

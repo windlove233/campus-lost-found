@@ -67,7 +67,10 @@ def build_candidate_features(
     if not items:
         return []
 
-    text_vector = encode_text(query)
+    return build_vector_candidate_features(encode_text(query), items, lost_on=lost_on, lost_area=lost_area)
+
+
+def build_vector_candidate_features(text_vector, items, *, lost_on=None, lost_area=None):
     lost_location = parse_location(lost_area)
     results = []
     for item in items:

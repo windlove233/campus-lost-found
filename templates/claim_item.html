@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}招领详情 · 校园失物招领{% endblock %}
+
+{% block content %}
+<div class="publish-page">
+    <a class="text-link back-link" href="{{ url_for('search.search_page') }}">返回搜索</a>
+    {% if g.account %}<a class="text-link back-link claim-nav" href="{{ url_for('claims.my_items') }}">我的招领与找回</a>{% endif %}
+    {% if g.account %}<a class="text-link back-link claim-nav" href="{{ url_for('lost.dashboard') }}">我的寻物</a>{% endif %}
+    <div class="page-heading">
+        <h1>{{ item.description or ("物品编号 #" ~ item.id) }}</h1>
+        {% if item.my_status == "completed" %}
+            <p class="claim-state">你已反馈找回</p>
+        {% elif item.has_feedback %}
+            <p class="claim-state">有人反馈已找回</p>
+        {% endif %}
+    </div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    <section class="panel claim-panel">
+        <a href="{{ url_for('search.found_photo', item_id=item.id) }}">
+            <img class="detail-image" src="{{ url_for('search.found_photo', item_id=item.id) }}" alt="物品照片，点击查看原图">
+        </a>
+        <p class="item-info">发布人 {{ item.author_nickname or "未记录" }}</p>
+        <p class="item-info">拾取日期 {{ item.found_on or "未填写" }}</p>
+        <p class="item-info">拾取地点 {{ item.found_area or "未填写" }}</p>
+        <p class="claim-note"><strong>领取地点</strong> {{ item.pickup_area or "未提供" }}</p>
+        {% if item.my_status in ("approved", "completed") and item.handoff_note %}
+            <p class="claim-note"><strong>你此前收到的交接安排</strong> {{ item.handoff_note }}</p>
+        {% endif %}
+    </section>
+    {% if g.account and g.account.id != item.author_id and item.my_status != "completed" %}
+        <form class="claim-actions" method="post" action="{{ url_for('claims.recover_item', item_id=item.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button">确认我已找回</button>
+        </form>
+    {% elif not g.account %}
+        <a class="button claim-actions" href="{{ url_for('accounts.login_page', intent='claim', item_id=item.id) }}">登录后反馈找回</a>
+    {% endif %}
+</div>
+{% endblock %}

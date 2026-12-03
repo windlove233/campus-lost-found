@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS found_items (
     description VARCHAR(500) NULL,
     found_on DATE NULL,
     found_area VARCHAR(100) NULL,
+    pickup_area VARCHAR(100) NULL,
     photo_clues JSON NOT NULL,
     image_embedding VARBINARY(2048) NOT NULL,
     author_id BIGINT UNSIGNED NULL,
@@ -22,8 +23,23 @@ CREATE TABLE IF NOT EXISTS found_items (
     CONSTRAINT ck_found_embedding CHECK (OCTET_LENGTH(image_embedding) = 2048)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS item_claims (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    found_item_id BIGINT UNSIGNED NOT NULL,
+    claimant_id BIGINT UNSIGNED NOT NULL,
+    proof VARCHAR(500) NOT NULL,
+    handoff_note VARCHAR(300) NULL,
+    status ENUM('pending', 'approved', 'rejected', 'completed') NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_item_claimant (found_item_id, claimant_id),
+    KEY idx_claimant (claimant_id, id),
+    CONSTRAINT fk_claim_item FOREIGN KEY (found_item_id) REFERENCES found_items (id),
+    CONSTRAINT fk_claim_student FOREIGN KEY (claimant_id) REFERENCES student_accounts (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 CREATE TABLE IF NOT EXISTS lost_reports (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    author_id BIGINT UNSIGNED NULL,
     tracking_token_hash BINARY(32) NOT NULL,
     description VARCHAR(500) NOT NULL,
     lost_on DATE NULL,
@@ -36,6 +52,8 @@ CREATE TABLE IF NOT EXISTS lost_reports (
     closed_at TIMESTAMP NULL DEFAULT NULL,
     UNIQUE KEY uq_lost_tracking_token (tracking_token_hash),
     KEY idx_lost_active (closed_at, id),
+    KEY idx_lost_author (author_id, id),
+    CONSTRAINT fk_lost_author FOREIGN KEY (author_id) REFERENCES student_accounts (id),
     CONSTRAINT fk_lost_best_found FOREIGN KEY (best_found_item_id) REFERENCES found_items (id),
     CONSTRAINT ck_lost_description CHECK (CHAR_LENGTH(TRIM(description)) > 0),
     CONSTRAINT ck_lost_embedding CHECK (OCTET_LENGTH(text_embedding) = 2048),
