@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实物匹配 · 时空权重实验</title>
+<style>
+:root{color-scheme:light;--navy:#172c49;--bg:#f2f5f9;--light:#fff;--ink:#172942;--muted:#465d78;--line:#d8e1ec;--blue:#305ec2;--teal:#147b70;--slate:#6b7d96;--tint:#e5edf9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.shell{width:min(1050px,100% - 32px);margin-inline:auto}
+header{padding:50px 0 60px;background:radial-gradient(ellipse at 96% 22%,#254e7c,transparent 55%),var(--navy);color:white}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(1.95rem,5vw,3.25rem);line-height:1.2;letter-spacing:-.035em}
+header p{margin-top:13px;max-width:44em;color:#d9e6f7}
+main{padding-bottom:36px}
+.status-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:-27px 0 24px;border:1px solid var(--line);background:var(--light);border-radius:15px}
+.status-strip div{padding:15px 18px}
+.status-strip div + div{border-left:1px solid var(--line)}
+.status-strip dt{color:var(--muted);font-size:.85rem}
+.status-strip dd{font-size:clamp(1.06rem,3.5vw,1.8rem);font-weight:800;font-variant-numeric:tabular-nums}
+section{margin-bottom:17px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--light)}
+h2{font-size:1.26rem;line-height:1.3}
+.intro{margin-top:7px;color:var(--muted);font-size:.92rem}
+.count-bands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+.count-band{padding:11px 12px;border-left:3px solid var(--blue);background:#f3f6fc}
+.count-band b,.count-band span{display:block}
+.count-band span{color:var(--muted);font-size:.85rem}
+.count-band strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.section-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem}
+select{margin:0;padding:6px 9px;min-height:42px;max-width:100%;background:#fff;border:1px solid #bdccdf;border-radius:8px;color:var(--ink);font:inherit}
+:focus-visible{outline:3px solid #426be0;outline-offset:3px}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:.85rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block;background:var(--series)}
+.default{--series:var(--blue)}.selected{--series:var(--teal)}.cosine{--series:var(--slate)}
+.comparison{display:grid;gap:11px}
+.metric{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:14px;align-items:center;padding:5px 0}
+.metric + .metric{border-top:1px solid #edf1f7}
+.metric-name{font-size:.91rem;font-weight:700}
+.tracks{display:grid;gap:4px}
+.track-row{display:grid;grid-template-columns:minmax(0,1fr) 4.3rem;gap:9px;align-items:center;line-height:1.25}
+.track-row strong{text-align:right;font-size:.86rem;font-variant-numeric:tabular-nums}
+.track{height:9px;background:#e8eef6;border-radius:4px}
+.track i{display:block;height:100%;border-radius:4px;background:var(--series)}
+.note{margin-top:14px;padding:10px 13px;background:#eef4fc;border-radius:8px;color:#2d496b;font-size:.88rem}
+.weights{display:grid;gap:8px}
+.weight-head,.weight-row{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 4rem 4rem;gap:9px;align-items:center}
+.weight-head{color:var(--muted);font-size:.82rem}
+.weight-row span,.weight-row strong{font-size:.87rem}
+.weight-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.diverging{position:relative;display:grid;gap:3px;padding:3px 0;background:linear-gradient(to right,transparent calc(50% - .5px),#bdccdf calc(50% - .5px),#bdccdf calc(50% + .5px),transparent calc(50% + .5px))}
+.weight-track{height:7px;position:relative}
+.weight-track i{position:absolute;height:7px;border-radius:2px;background:var(--series)}
+.weight-axis{display:flex;justify-content:space-between}
+.grid-options{display:flex;gap:8px 20px;flex-wrap:wrap;margin:12px 0}
+.heatmap{width:100%;max-width:610px;table-layout:fixed;border-spacing:4px;border-collapse:separate;text-align:center;font-size:.86rem}
+.heatmap caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:.83rem}
+.heatmap th{padding:4px;white-space:nowrap;color:var(--muted)}
+.heatmap th:first-child{width:4.1rem;white-space:normal}
+.heatmap button{display:block;width:100%;min-height:43px;padding:3px;border:1px solid transparent;border-radius:6px;color:#132b4a;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.heatmap button.chosen{border:2px dashed #172c49}
+.heatmap button[aria-pressed=true]{outline:2px solid #305ec2;outline-offset:1px}
+.heatmap td{padding:0}
+footer{font-size:.87rem;color:var(--muted)}
+a{color:#244fa6;text-underline-offset:.21em}
+@media(max-width:600px){
+  header{padding-top:32px}
+  section{padding:15px}
+  .status-strip div{padding:10px}
+  .metric{grid-template-columns:1fr;gap:4px}
+  .weight-head,.weight-row{grid-template-columns:5.2rem minmax(0,1fr) 2.5rem 2.5rem;gap:4px}
+  .weight-row span,.weight-row strong,.weight-head{font-size:.77rem}
+  .count-bands{gap:6px}
+  .count-band{padding:7px}
+  .count-band span{font-size:.76rem}
+  .heatmap{border-spacing:3px;max-width:100%}
+  .heatmap button{font-size:.78rem}
+}
+@media print{header{color:var(--ink);background:white;padding:17px 0}.status-strip{margin:0 0 12px}header p{color:var(--muted)}section{break-inside:avoid}body{background:white}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="shell">
+    <h1>时空权重实验</h1>
+    <p>同一件实物出现在不同地点、日期时，模型会不会被一件外观相近且时空吻合的物品带偏？</p>
+</div></header>
+<main class="shell">
+    <dl class="status-strip">
+        <div><dt>实拍图片</dt><dd id="total-photos"></dd></div>
+        <div><dt>留出测试首位</dt><dd id="test-hit"></dd></div>
+        <div><dt>验证集双冲突首位</dt><dd id="conflict-hit"></dd></div>
+    </dl>
+
+    <section aria-labelledby="sample-title">
+        <h2 id="sample-title">样本按实物分组</h2>
+        <p class="intro">每件实物有四张不同角度的照片。日期和校园地点是模拟的。</p>
+        <div class="count-bands" id="counts"></div>
+    </section>
+
+    <section aria-labelledby="comparison-title">
+        <div class="section-head">
+            <div><h2 id="comparison-title">各场景的命中率</h2><p class="intro">同一条查询沿用同一批候选。</p></div>
+            <div class="controls">
+                <label for="split">数据</label><select id="split"><option value="validation">验证集</option><option value="test">留出测试集</option></select>
+                <label for="hit">指标</label><select id="hit"><option value="0">第一名</option><option value="1">前三名</option></select>
+            </div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="comparison" id="comparison"></div>
+        <p class="note" id="comparison-note"></p>
+    </section>
+
+    <section aria-labelledby="weights-title">
+        <h2 id="weights-title">七个特征的权重</h2>
+        <p class="intro">横轴以零为中心，左负右正。数值是在标准化特征上的系数。</p>
+        <div class="legend"><span><i class="dot default"></i>默认逻辑回归</span><span><i class="dot selected"></i>调参后</span></div>
+        <div class="weights" id="weights"></div>
+        <p class="note">默认模型的「同房间」系数为负。此结果来自受控照片和模拟时空，不能据此给真实校园记录定权重。</p>
+    </section>
+
+    <section aria-labelledby="grid-title">
+        <h2 id="grid-title">验证集参数网格</h2>
+        <p class="intro">四种正则化参数 × 四档日期系数 × 四档地点系数，共 64 组。虚线框标记最终选中的组合。</p>
+        <div class="grid-options controls">
+            <label for="strength">正则化 C</label><select id="strength"></select>
+            <label for="metric">热图指标</label><select id="metric">
+                <option value="conflict">双冲突首位</option><option value="overall">总体首位</option><option value="hard">最难相似对比</option>
+            </select>
+        </div>
+        <div id="grid"></div>
+        <p class="note" id="grid-detail" role="status"></p>
+    </section>
+
+    <footer>实验权重留在本地，网站仍使用余弦排序。<a href="2026-12-03-coil100-ranking.md">文字报告</a> · <a href="https://www.cs.columbia.edu/CAVE/software/softlib/coil-100.php">COIL-100 数据来源</a></footer>
+</main>
+<script type="application/json" id="experiment-data">{"data_source":"https://www.cs.columbia.edu/CAVE/software/softlib/coil-100.php","photo_counts":{"train":52,"validation":24,"test":24},"query_counts":{"train":65,"validation":30,"test":30},"pair_counts":{"train":3380,"validation":720,"test":720},"selected_parameters":{"C":0.01,"time_factor":0,"place_factor":0},"weights":{"default":{"cosine_similarity":3.523003097525438,"date_gap_days":-1.2010613207406347,"date_missing":-0.09242837614249977,"building_match":0.21604484846072075,"building_missing":-0.09242837614250106,"room_match":-0.28347026226132876,"room_missing":-0.09242837614250106},"selected":{"cosine_similarity":1.3705271361839761,"date_gap_days":0,"date_missing":0,"building_match":0,"building_missing":0,"room_match":0,"room_missing":0}},"validation_grid":[{"parameters":{"C":0.01,"time_factor":0,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0.25,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0.25,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0.25,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0.25,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0.5,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0.5,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0.5,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":0.5,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":1,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":0.01,"time_factor":1,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":0.01,"time_factor":1,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.01,"time_factor":1,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0.25,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0.25,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0.25,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0.25,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0.5,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0.5,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0.5,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":0.5,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":1,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":0.1,"time_factor":1,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":0.1,"time_factor":1,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":0.1,"time_factor":1,"place_factor":1},"metrics":{"overall":[0.9333333333333333,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[0.6666666666666666,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0.25,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0.25,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0.25,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0.25,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0.5,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0.5,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0.5,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":0.5,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":1,"time_factor":1,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":1,"time_factor":1,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":1,"time_factor":1,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":1,"time_factor":1,"place_factor":1},"metrics":{"overall":[0.9333333333333333,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[0.6666666666666666,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0.25,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0.25,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0.25,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0.25,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0.5,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0.5,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0.5,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":0.5,"place_factor":1},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}},{"parameters":{"C":10,"time_factor":1,"place_factor":0},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":10,"time_factor":1,"place_factor":0.25},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":10,"time_factor":1,"place_factor":0.5},"metrics":{"overall":[1,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[1,1],"日期地点均缺失":[1,1]},"conflict_pair_win":0.8333333333333334,"hard_conflict_pair_win":0.6666666666666666}},{"parameters":{"C":10,"time_factor":1,"place_factor":1},"metrics":{"overall":[0.9333333333333333,1],"by_scenario":{"对齐":[1,1],"日期冲突":[1,1],"地点冲突":[1,1],"日期地点均冲突":[0.6666666666666666,1],"日期地点均缺失":[1,1]},"conflict_pair_win":1,"hard_conflict_pair_win":0.8333333333333334}}],"test":{"cosine":{"overall":[0.8333333333333334,1],"by_scenario":{"对齐":[0.8333333333333334,1],"日期冲突":[0.8333333333333334,1],"地点冲突":[0.8333333333333334,1],"日期地点均冲突":[0.8333333333333334,1],"日期地点均缺失":[0.8333333333333334,1]},"conflict_pair_win":1,"hard_conflict_pair_win":1},"default":{"overall":[0.8333333333333334,1],"by_scenario":{"对齐":[0.8333333333333334,1],"日期冲突":[0.8333333333333334,1],"地点冲突":[0.8333333333333334,1],"日期地点均冲突":[0.8333333333333334,1],"日期地点均缺失":[0.8333333333333334,1]},"conflict_pair_win":1,"hard_conflict_pair_win":1},"selected":{"overall":[0.8333333333333334,1],"by_scenario":{"对齐":[0.8333333333333334,1],"日期冲突":[0.8333333333333334,1],"地点冲突":[0.8333333333333334,1],"日期地点均冲突":[0.8333333333333334,1],"日期地点均缺失":[0.8333333333333334,1]},"conflict_pair_win":1,"hard_conflict_pair_win":1}}}</script>
+<script>
+const data = JSON.parse(document.getElementById("experiment-data").textContent);
+const $ = (id) => document.getElementById(id);
+const percent = (value) => new Intl.NumberFormat("zh-CN",{style:"percent",maximumFractionDigits:1}).format(value);
+const integer = (value) => value.toLocaleString("zh-CN");
+const fraction = (rate, count) => Math.round(rate * count) + "/" + count;
+const node = (tag, className, value) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (value !== undefined) element.textContent = value;
+    return element;
+};
+const methods = {cosine:"余弦相似度", default:"默认逻辑回归", selected:"调参后"};
+const labels = {
+    cosine_similarity:"图文相似度", date_gap_days:"日期差", date_missing:"日期缺失",
+    building_match:"同楼", building_missing:"楼栋缺失", room_match:"同房间", room_missing:"房间缺失",
+};
+const paramsMatch = (a, b) => a.C === b.C && a.time_factor === b.time_factor && a.place_factor === b.place_factor;
+const chosen = data.validation_grid.find((entry) => paramsMatch(entry.parameters, data.selected_parameters));
+const original = data.validation_grid.find((entry) => paramsMatch(entry.parameters, {C:1,time_factor:1,place_factor:1}));
+const conflict = "日期地点均冲突";
+$("total-photos").textContent = integer(Object.values(data.photo_counts).reduce((sum, n) => sum + n, 0)) + " 张";
+$("test-hit").textContent = fraction(data.test.selected.overall[0], data.query_counts.test);
+const validationScenarios = Object.keys(chosen.metrics.by_scenario);
+const perValidationScenario = data.query_counts.validation / validationScenarios.length;
+$("conflict-hit").textContent = fraction(original.metrics.by_scenario[conflict][0], perValidationScenario)
+    + " → " + fraction(chosen.metrics.by_scenario[conflict][0], perValidationScenario);
+for (const [split, title] of Object.entries({train:"训练集", validation:"验证集", test:"留出测试集"})) {
+    const band = node("div","count-band");
+    band.append(
+        node("b","",title), node("strong","",data.photo_counts[split] + " 张"),
+        node("span","",data.query_counts[split] + " 条查询 · " + integer(data.pair_counts[split]) + " 对")
+    );
+    $("counts").append(band);
+}
+
+function drawComparison() {
+    const split = $("split").value;
+    const hit = Number($("hit").value);
+    const validation = split === "validation";
+    const results = validation ? {default:original.metrics, selected:chosen.metrics} : data.test;
+    const scenarios = ["总体", ...Object.keys(results.default.by_scenario)];
+    const count = data.query_counts[split];
+    const perScenario = count / (scenarios.length - 1);
+    $("legend").replaceChildren();
+    $("comparison").replaceChildren();
+
+    for (const method of Object.keys(results)) {
+        const item = node("span");
+        item.append(node("i","dot " + method), document.createTextNode(methods[method]));
+        $("legend").append(item);
+    }
+    for (const scenario of scenarios) {
+        const row = node("div","metric");
+        const tracks = node("div","tracks");
+        row.append(node("span","metric-name",scenario), tracks);
+        for (const [method, values] of Object.entries(results)) {
+            const total = scenario === "总体" ? count : perScenario;
+            const rate = (scenario === "总体" ? values.overall : values.by_scenario[scenario])[hit];
+            const trackRow = node("div","track-row " + method);
+            trackRow.setAttribute("aria-label",methods[method] + " " + scenario + " " + percent(rate));
+            const track = node("div","track");
+            const fill = node("i");
+            fill.style.width = percent(rate);
+            track.append(fill);
+            trackRow.append(track, node("strong","",fraction(rate,total)));
+            tracks.append(trackRow);
+        }
+        $("comparison").append(row);
+    }
+    $("comparison-note").textContent = validation
+        ? "验证集用于选参数。默认模型在两种时空信息均冲突时有两条查询排错了首位。"
+        : "留出测试的三种方法打平。30 条查询来自 6 件独立实物。";
+}
+$("split").addEventListener("change", drawComparison);
+$("hit").addEventListener("change", drawComparison);
+drawComparison();
+
+function drawWeights() {
+    const coefficients = Object.values(data.weights).flatMap(Object.values);
+    const limit = Math.ceil(Math.max(...coefficients.map(Math.abs)));
+    const axis = node("span","weight-axis");
+    for (const label of ["−" + limit, "0", "+" + limit]) axis.append(node("span","",label));
+    const header = node("div","weight-head");
+    header.append(node("span","", "特征"), axis, node("span","","默认"), node("span","","调参后"));
+    $("weights").append(header);
+    for (const [feature, title] of Object.entries(labels)) {
+        const row = node("div","weight-row");
+        const chart = node("div","diverging");
+        chart.setAttribute("aria-hidden","true");
+        row.append(node("span","",title), chart);
+        for (const method of ["default","selected"]) {
+            const value = data.weights[method][feature];
+            const bar = node("div","weight-track " + method);
+            const fill = node("i");
+            const size = 50 * Math.abs(value) / limit;
+            fill.style.width = size + "%";
+            fill.style.left = (value < 0 ? 50 - size : 50) + "%";
+            bar.append(fill);
+            chart.append(bar);
+            row.append(node("strong","",value === 0 ? "0" : value.toFixed(3)));
+        }
+        $("weights").append(row);
+    }
+}
+drawWeights();
+
+const strengths = [...new Set(data.validation_grid.map(({parameters}) => parameters.C))];
+const factors = [...new Set(data.validation_grid.map(({parameters}) => parameters.time_factor))];
+for (const strength of strengths) {
+    const option = node("option","",strength);
+    option.value = strength;
+    $("strength").append(option);
+}
+$("strength").value = data.selected_parameters.C;
+const gridMetrics = {
+    conflict: (entry) => entry.metrics.by_scenario[conflict][0],
+    overall: (entry) => entry.metrics.overall[0],
+    hard: (entry) => entry.metrics.hard_conflict_pair_win,
+};
+function drawGrid() {
+    const c = Number($("strength").value);
+    const measure = gridMetrics[$("metric").value];
+    const entries = data.validation_grid.filter(({parameters}) => parameters.C === c);
+    const table = node("table","heatmap");
+    const heading = table.createTHead().insertRow();
+    const label = node("th","","日期 ╲ 地点");
+    heading.append(label);
+    for (const factor of factors) {
+        const th = node("th","",factor);
+        th.scope = "col";
+        heading.append(th);
+    }
+    const tbody = table.createTBody();
+    const choices = [];
+    for (const time_factor of factors) {
+        const row = tbody.insertRow();
+        const th = node("th","",time_factor);
+        th.scope = "row";
+        row.append(th);
+        for (const place_factor of factors) {
+            const entry = entries.find(({parameters}) => paramsMatch(parameters,{C:c,time_factor,place_factor}));
+            const rate = measure(entry);
+            const isChosen = paramsMatch(entry.parameters,data.selected_parameters);
+            const button = node("button",isChosen ? "chosen" : "",percent(rate));
+            button.style.background = "hsl(210 68% " + (96 - 43 * Math.max(0,rate - .48)) + "%)";
+            button.setAttribute("aria-label", "日期 " + time_factor + "，地点 " + place_factor + "，" + percent(rate));
+            button.setAttribute("aria-pressed","false");
+            button.type = "button";
+            button.addEventListener("click", () => selectEntry(entry, button));
+            row.insertCell().append(button);
+            choices.push({entry,button,isChosen});
+        }
+    }
+    table.createCaption().textContent = "颜色越深表示所选指标越高。点击格子可查看该组合的三项结果。";
+    $("grid").replaceChildren(table);
+    const seed = choices.find((choice) => choice.isChosen) || choices.find(({entry}) => entry.parameters.time_factor === 1 && entry.parameters.place_factor === 1);
+    selectEntry(seed.entry, seed.button);
+
+    function selectEntry(entry, button) {
+        for (const choice of choices) choice.button.setAttribute("aria-pressed", String(choice.button === button));
+        const {parameters, metrics} = entry;
+        $("grid-detail").textContent = "C " + parameters.C + " · 日期 ×" + parameters.time_factor
+            + " · 地点 ×" + parameters.place_factor + " · 总体首位 " + percent(metrics.overall[0])
+            + " · 双冲突首位 " + percent(metrics.by_scenario[conflict][0])
+            + " · 最难相似对比 " + percent(metrics.hard_conflict_pair_win);
+    }
+}
+$("strength").addEventListener("change", drawGrid);
+$("metric").addEventListener("change", drawGrid);
+drawGrid();
+</script>
+</body>
+</html>

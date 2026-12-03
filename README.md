@@ -37,3 +37,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-chinese-clip.ps1
 访问 `/login` 登录，再到「我的账号」修改昵称。访客可浏览和搜索，发布招领须登录。招领页面显示发布人的昵称与账号编号，学号只在本人账号页显示。旧记录没有发布人信息时显示「未记录」。
 
 本地调试时，Flask 重启会要求重新登录。需要跨重启保留会话时，在启动 Flask 的环境中设置固定的随机密钥 `CAMPUS_SESSION_SECRET`。
+
+## 网页搜索结果数量
+
+网页展示图文余弦相似度严格高于 `0.30` 的全部结果。这个默认值用于试用，可在启动前用 `CAMPUS_SEARCH_MIN_COSINE` 调整。比如在 PowerShell 输入：
+
+```powershell
+$env:CAMPUS_SEARCH_MIN_COSINE = "0.35"
+.\.venv\Scripts\python.exe .\run_local.py
+```

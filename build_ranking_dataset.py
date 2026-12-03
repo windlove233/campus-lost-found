@@ -1,7 +1,9 @@
 import argparse
 from dataclasses import asdict
 from datetime import date
+from getpass import getpass
 import json
+import os
 from pathlib import Path
 
 from mysql.connector import Error as MySQLError
@@ -102,6 +104,11 @@ def main():
         parser.error("输出路径必须与样本清单不同。")
     try:
         manifest = json.loads(args.manifest.read_text(encoding="utf-8-sig"))
+        if not os.environ.get("CAMPUS_DB_PASSWORD"):
+            password = getpass("MySQL 应用账号 campus_app 的密码：")
+            if not password:
+                parser.error("未输入数据库密码。")
+            os.environ["CAMPUS_DB_PASSWORD"] = password
         dataset = build_dataset(manifest, list_found_items())
         output = json.dumps(dataset, ensure_ascii=False, indent=2, allow_nan=False)
         args.output.write_text(output + "\n", encoding="utf-8")

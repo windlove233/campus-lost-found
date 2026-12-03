@@ -42,15 +42,18 @@
 <section class="catalog" id="catalog" aria-labelledby="catalog-title">
     <div class="section-heading">
         <h2 id="catalog-title">{{ "搜索结果" if query else "近期招领" }}</h2>
-        {% if entries %}<p>{{ entries|length }} 条</p>{% endif %}
+        {% if min_cosine is defined or entries %}<p>{{ entries|length }} 条</p>{% endif %}
     </div>
     {% if error %}
         <p class="notice notice-error" role="alert">{{ error }}</p>
     {% elif unavailable %}
         <p class="panel empty">暂时无法读取近期招领，请稍后再试。</p>
     {% elif entries %}
-        {% if query and (lost_on or lost_area) %}
-            <p class="ranking-note">当前结果按图文相似度排序，可对照拾取日期和地点。</p>
+        {% if min_cosine is defined %}
+            <p class="ranking-note">
+                展示图文相似度高于 {{ "%.4f"|format(min_cosine) }} 的物品，
+                按{{ "综合匹配分" if use_logistic else "图文相似度" }}排序。
+            </p>
         {% endif %}
         <div class="card-grid">
             {% for item, score in entries %}
@@ -64,7 +67,7 @@
                     <p class="item-info">{{ item.found_on or "拾取日期未填写" }}</p>
                     <p class="item-author">发布人 {{ item.author_nickname or "未记录" }}{% if item.author_id %} · #{{ item.author_id }}{% endif %}</p>
                     {% if score is not none %}
-                        <p class="item-score">图文相似度 {{ "%.4f"|format(score) }}</p>
+                        <p class="item-score">{{ "综合匹配分" if use_logistic else "图文相似度" }} {{ "%.4f"|format(score) }}</p>
                     {% endif %}
                 </div>
             </a>
@@ -78,6 +81,10 @@
             <img class="detail-image" alt="">
             <div class="detail-info"></div>
         </dialog>
+    {% elif min_cosine is defined %}
+        <div class="panel empty">
+            <p>没有图文相似度高于 {{ "%.4f"|format(min_cosine) }} 的物品。可以换个描述再搜。</p>
+        </div>
     {% else %}
         <div class="panel empty">
             <p>目前还没有已发布的招领物品。</p>

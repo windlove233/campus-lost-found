@@ -8,6 +8,7 @@ from PIL import Image, ImageOps
 from transformers import ChineseCLIPModel, ChineseCLIPProcessor
 
 from chinese_clip_search import IMAGE_SUFFIXES, MODEL_DIR, rank_images
+from logistic_ranker import LogisticRanker
 from ranking_features import MatchFeatures, make_match_features, parse_location
 
 
@@ -80,8 +81,20 @@ def build_candidate_features(
 
 
 def rank_stored_items(
-    query: str, items: list[dict], *, lost_on: date | None = None, lost_area: str | None = None
+    query: str, items: list[dict], *, lost_on: date | None = None, lost_area: str | None = None,
+    ranker: LogisticRanker | None = None, min_cosine: float | None = None,
 ):
+    """Return all matches above min_cosine, or the legacy top three if unset."""
     results = build_candidate_features(query, items, lost_on=lost_on, lost_area=lost_area)
-    results.sort(key=lambda result: result[1].cosine_similarity, reverse=True)
-    return [(item, features.cosine_similarity) for item, features in results[:3]]
+    if min_cosine is not None:
+        results = [(item, features) for item, features in results if features.cosine_similarity > min_cosine]
+    if ranker is None:
+        scored = [(item, features.cosine_similarity) for item, features in results]
+    else:
+        scored = [(item, ranker.logit(features)) for item, features in results]
+    scored.sort(key=lambda entry: entry[1], reverse=True)
+    if min_cosine is None:
+        scored = scored[:3]
+    if ranker is None:
+        return scored
+    return [(item, ranker.match_score(score)) for item, score in scored]

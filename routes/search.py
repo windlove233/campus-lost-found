@@ -1,11 +1,12 @@
 from datetime import date
 
-from flask import Blueprint, abort, render_template, request, send_from_directory
+from flask import Blueprint, abort, current_app, render_template, request, send_from_directory
 from mysql.connector import Error
 
 from database import get_found_photo_name, list_found_items, list_recent_found_items
 from found_items import UPLOAD_DIR
 from image_search import rank_stored_items
+from logistic_ranker import load_ranker
 
 search_bp = Blueprint("search", __name__)
 
@@ -25,10 +26,19 @@ def search_page():
         return render_template("search.html", **form, error="请填写有效的丢失日期。"), 400
 
     if query:
+        min_cosine = current_app.config["SEARCH_MIN_COSINE"]
+        try:
+            ranker = load_ranker()
+        except (OSError, ValueError) as error:
+            current_app.logger.warning("无法读取排序模型，已继续使用图文相似度：%s", error)
+            ranker = None
         results = rank_stored_items(
-            query, list_found_items(), lost_on=lost_on, lost_area=lost_area or None
+            query, list_found_items(), lost_on=lost_on, lost_area=lost_area or None,
+            ranker=ranker, min_cosine=min_cosine,
         )
-        return render_template("search.html", **form, entries=results)
+        return render_template(
+            "search.html", **form, entries=results, use_logistic=ranker is not None, min_cosine=min_cosine
+        )
 
     try:
         recent = list_recent_found_items()
