@@ -5,6 +5,7 @@
 
 {% block scripts %}
 <script defer src="{{ url_for('static', filename='js/campus-place-picker.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/form-submit-status.js') }}"></script>
 {% endblock %}
 
 {% block content %}
@@ -17,7 +18,8 @@
         <p>有更匹配的新招领时，「我的寻物」会显示未读提醒。</p>
     </div>
     {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
-    <form class="panel publish-form" method="post">
+    <form class="panel publish-form" method="post"
+          data-submit-label="{{ '正在保存修改，请稍候。' if report else '正在发布寻物，请稍候。' }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="field">
             <label for="description">物品描述</label>
@@ -30,6 +32,7 @@
         </div>
         {{ campus_place_picker("lost_area", "丢失地点（选填）", values.lost_area or "", "如 东区主教学楼 214") }}
         <button class="button" type="submit">{{ "保存修改" if report else "发布寻物" }}</button>
+        <p class="field-hint submit-status" role="status"></p>
     </form>
 </div>
 {% endblock %}

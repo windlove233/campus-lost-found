@@ -8,6 +8,7 @@ from image_search import encode_text
 from lost_matches import get_unread_alerts, mark_clue_seen, match_report
 from lost_reports import close_report, create_report, edit_report, get_report, list_reports
 from routes.accounts import check_csrf
+from routes.navigation import search_filters
 
 
 lost_bp = Blueprint("lost", __name__, url_prefix="/lost")
@@ -18,8 +19,14 @@ def require_account():
     if g.account_unavailable:
         abort(503, "暂时无法确认登录身份。")
     if g.account is None:
-        intent = "lost_new" if request.endpoint == "lost.new_report" else "lost"
-        return redirect(url_for("accounts.login_page", intent=intent), code=303)
+        if request.endpoint == "lost.new_report":
+            return redirect(url_for("accounts.login_page", intent="lost_new",
+                                    **search_filters(request.args)), code=303)
+        report_id = (request.view_args or {}).get("report_id")
+        if report_id is not None:
+            intent = "lost_edit" if request.endpoint == "lost.edit_page" else "lost_report"
+            return redirect(url_for("accounts.login_page", intent=intent, report_id=report_id), code=303)
+        return redirect(url_for("accounts.login_page", intent="lost"), code=303)
 
 
 @lost_bp.errorhandler(Error)

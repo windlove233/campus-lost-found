@@ -4,11 +4,23 @@ from flask import Blueprint, abort, g, redirect, render_template, request, sessi
 from mysql.connector import Error
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from routes.navigation import search_filters
 from student_accounts import get_account, get_login_account, update_nickname
 
 
 accounts_bp = Blueprint("accounts", __name__)
 DUMMY_PASSWORD_HASH = generate_password_hash(token_urlsafe(24))
+LOGIN_DESTINATIONS = {
+    "account": "accounts.profile_page",
+    "claim": "claims.item_page",
+    "my_items": "claims.my_items",
+    "publish": "publish.publish_page",
+    "lost": "lost.dashboard",
+    "lost_new": "lost.new_report",
+    "lost_report": "lost.report_page",
+    "lost_edit": "lost.edit_page",
+}
+LOGIN_DESTINATION_IDS = {"claim": "item_id", "lost_report": "report_id", "lost_edit": "report_id"}
 
 
 @accounts_bp.before_app_request
@@ -43,29 +55,27 @@ def check_csrf():
 
 @accounts_bp.route("/login", methods=["GET", "POST"])
 def login_page():
-    publish = request.values.get("intent") == "publish"
-    lost_destination = {
-        "lost": "lost.dashboard",
-        "lost_new": "lost.new_report",
-    }.get(request.values.get("intent"))
-    lost_intent = request.values.get("intent") if lost_destination else None
-    claim_item = request.values.get("item_id", type=int) if request.values.get("intent") == "claim" else None
-    if claim_item is not None and 1 <= claim_item < 2**64:
-        destination = url_for("claims.item_page", item_id=claim_item)
-    else:
-        claim_item = None
-        destination = url_for(lost_destination or ("publish.publish_page" if publish else "accounts.profile_page"))
+    values = request.form if request.method == "POST" else request.args
+    intent = values.get("intent", "")
+    id_name = LOGIN_DESTINATION_IDS.get(intent)
+    record_id = values.get(id_name, type=int) if id_name else None
+    if id_name and not 0 < (record_id or 0) < 2**64:
+        intent, id_name = "", None
+    destination_ids = {id_name: record_id} if id_name else {}
+    filters = search_filters(values) if intent in ("", "lost_new", "claim") else {}
+    destination = url_for(LOGIN_DESTINATIONS.get(intent, "search.search_page"),
+                          **destination_ids, **filters)
+    form = {"intent": intent if intent in LOGIN_DESTINATIONS else "",
+            "destination_ids": destination_ids, "search_context": filters}
     if request.method == "GET":
         if g.account:
             return redirect(destination)
-        return render_template("login.html", student_no="", publish=publish, claim_item=claim_item,
-                               lost_intent=lost_intent)
+        return render_template("login.html", student_no="", **form)
 
     check_csrf()
     student_no = request.form.get("student_no", "").strip()
     password = request.form.get("password", "")
-    form = {"student_no": student_no, "publish": publish, "claim_item": claim_item,
-            "lost_intent": lost_intent}
+    form["student_no"] = student_no
     if not (student_no.isascii() and student_no.isdecimal() and len(student_no) <= 32):
         return render_template("login.html", **form, error="学号只能填写 1 到 32 位数字。"), 400
     if not 1 <= len(password) <= 256:
@@ -88,7 +98,7 @@ def profile_page():
     if g.account_unavailable:
         return render_template("account.html", error="暂时无法读取账号资料。"), 503
     if g.account is None:
-        return redirect(url_for("accounts.login_page"))
+        return redirect(url_for("accounts.login_page", intent="account"))
     if request.method == "GET":
         return render_template("account.html", saved=request.args.get("saved") == "1")
 

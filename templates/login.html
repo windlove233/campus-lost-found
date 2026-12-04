@@ -6,17 +6,18 @@
 <div class="account-page">
     <div class="page-heading">
         <h1>学号登录</h1>
-        <p>{{ "登录后可发布招领。" if publish else "登录后可反馈找回。" if claim_item else "登录后可管理寻物。" if lost_intent else "使用已开通的学号和项目密码登录。" }}</p>
+        <p>{{ "登录后可发布招领。" if intent == "publish" else "登录后可反馈找回。" if intent == "claim" else "登录后可发布寻物。" if intent == "lost_new" else "使用已开通的学号和项目密码登录。" }}</p>
     </div>
     {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
     <form class="panel account-form" method="post" action="{{ url_for('accounts.login_page') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {% if publish %}<input type="hidden" name="intent" value="publish">{% endif %}
-        {% if lost_intent %}<input type="hidden" name="intent" value="{{ lost_intent }}">{% endif %}
-        {% if claim_item %}
-        <input type="hidden" name="intent" value="claim">
-        <input type="hidden" name="item_id" value="{{ claim_item }}">
-        {% endif %}
+        {% if intent %}<input type="hidden" name="intent" value="{{ intent }}">{% endif %}
+        {% for name, value in destination_ids.items() %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
+        {% for name, value in search_context.items() %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
         <div class="field">
             <label for="student_no">学号</label>
             <input id="student_no" name="student_no" type="text" inputmode="numeric" pattern="[0-9]+"

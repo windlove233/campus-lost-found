@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="publish-page">
-    <a class="text-link back-link" href="{{ url_for('search.search_page') }}">返回搜索</a>
+    <a class="text-link back-link" href="{{ url_for('search.search_page', _anchor='catalog' if search_context else none, **search_context) }}">{{ "返回搜索结果" if search_context else "返回搜索" }}</a>
     {% if g.account %}<a class="text-link back-link claim-nav" href="{{ url_for('claims.my_items') }}">我的招领与找回</a>{% endif %}
     {% if g.account %}<a class="text-link back-link claim-nav" href="{{ url_for('lost.dashboard') }}">我的寻物</a>{% endif %}
     <div class="page-heading">
@@ -31,14 +31,14 @@
         {% endif %}
     </section>
     {% if g.account and g.account.id == item.author_id %}
-        <a class="button secondary-button claim-actions" href="{{ url_for('claims.delete_item', item_id=item.id) }}">删除招领</a>
+        <a class="button secondary-button claim-actions" href="{{ url_for('claims.delete_item', item_id=item.id, **search_context) }}">删除招领</a>
     {% elif g.account and item.my_status != "completed" %}
-        <form class="claim-actions" method="post" action="{{ url_for('claims.recover_item', item_id=item.id) }}">
+        <form class="claim-actions" method="post" action="{{ url_for('claims.recover_item', item_id=item.id, **search_context) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="button">确认我已找回</button>
         </form>
     {% elif not g.account %}
-        <a class="button claim-actions" href="{{ url_for('accounts.login_page', intent='claim', item_id=item.id) }}">登录后反馈找回</a>
+        <a class="button claim-actions" href="{{ url_for('accounts.login_page', intent='claim', item_id=item.id, **search_context) }}">登录后反馈找回</a>
     {% endif %}
 </div>
 {% endblock %}

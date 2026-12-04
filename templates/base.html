@@ -29,7 +29,7 @@
             {% if g.account %}
                 <a class="account-link" href="{{ url_for('accounts.profile_page') }}">{{ g.account.nickname }}</a>
             {% else %}
-                <a class="account-link" href="{{ url_for('accounts.login_page') }}">学号登录</a>
+                <a class="account-link" href="{{ url_for('accounts.login_page', **(search_context|default({}))) }}">学号登录</a>
             {% endif %}
             <a class="button top-publish" href="{{ publish_url }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>
                 <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>发布招领

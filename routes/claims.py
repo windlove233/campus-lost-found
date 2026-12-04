@@ -3,6 +3,7 @@ from mysql.connector import Error
 
 from item_claims import confirm_recovery, delete_owned_item, get_item, list_my_items
 from routes.accounts import check_csrf
+from routes.navigation import search_filters
 
 
 claims_bp = Blueprint("claims", __name__)
@@ -12,7 +13,8 @@ def login_required(item_id=None):
     if g.account_unavailable:
         abort(503, "暂时无法确认登录身份。")
     if g.account is None:
-        params = {"intent": "claim", "item_id": item_id} if item_id is not None else {}
+        params = ({"intent": "claim", "item_id": item_id, **search_filters(request.args)}
+                  if item_id is not None else {"intent": "my_items"})
         return redirect(url_for("accounts.login_page", **params), code=303)
     return None
 
@@ -25,7 +27,7 @@ def item_page(item_id):
         abort(503, "暂时无法读取招领详情，请稍后再试。")
     if item is None:
         abort(404)
-    return render_template("claim_item.html", item=item)
+    return render_template("claim_item.html", item=item, search_context=search_filters(request.args))
 
 
 @claims_bp.post("/items/<int:item_id>/recovered")
@@ -43,7 +45,7 @@ def recover_item(item_id):
     except PermissionError as error:
         abort(403, str(error))
     flash("已记录你的找回反馈。", "success")
-    return redirect(url_for("claims.item_page", item_id=item_id), code=303)
+    return redirect(url_for("claims.item_page", item_id=item_id, **search_filters(request.args)), code=303)
 
 
 @claims_bp.get("/my-items")
@@ -69,7 +71,7 @@ def delete_item(item_id):
             item = get_item(item_id, user_id)
             if item is None or item["author_id"] != user_id:
                 abort(404)
-            return render_template("delete_found_item.html", item=item)
+            return render_template("delete_found_item.html", item=item, search_context=search_filters(request.args))
         check_csrf()
         delete_owned_item(item_id, user_id)
     except LookupError:

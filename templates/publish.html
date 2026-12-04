@@ -5,6 +5,7 @@
 {% block scripts %}
 <script defer src="{{ url_for('static', filename='js/photo-picker.js') }}"></script>
 <script defer src="{{ url_for('static', filename='js/campus-place-picker.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/form-submit-status.js') }}"></script>
 {% endblock %}
 
 {% block content %}
@@ -15,18 +16,14 @@
         <p>上传一张清晰的物品照片，帮助失主识别。</p>
     </div>
 
-    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
-    {% if metadata %}
-    <section class="notice notice-success" aria-labelledby="publish-success-title">
-        <h2 id="publish-success-title">发布成功，物品编号 #{{ item_id }}</h2>
-        <p>拍摄时间 {{ metadata.captured_at or "未记录" }}</p>
-        <p>GPS {{ "有记录" if metadata.latitude is not none else "未记录" }}</p>
-        <a class="text-link" href="{{ url_for('claims.item_page', item_id=item_id) }}">查看招领详情</a>
-    </section>
+    {% if error %}
+    <p class="notice notice-error" role="alert">{{ error }}{% if reselect_photo %}请重新选择照片后提交。{% endif %}</p>
     {% endif %}
 
     {% if g.account %}
-    <form class="panel publish-form" method="post" action="{{ url_for('publish.publish_page') }}" enctype="multipart/form-data">
+    {% set fields = values|default({}) %}
+    <form class="panel publish-form" method="post" action="{{ url_for('publish.publish_page') }}"
+          enctype="multipart/form-data" data-submit-label="正在上传并识别照片，请稍候。">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <p class="field-hint">发布人 {{ g.account.nickname }}</p>
         <div class="field">
@@ -48,15 +45,17 @@
         <div class="two">
             <div class="field">
                 <label for="found_on">拾取日期 <span>选填</span></label>
-                <input id="found_on" name="found_on" type="date">
+                <input id="found_on" name="found_on" type="date" value="{{ fields.get('found_on', '') }}">
             </div>
-            {{ campus_place_picker("found_area", "拾取地点（选填）") }}
+            {{ campus_place_picker("found_area", "拾取地点（选填）", fields.get("found_area", "")) }}
         </div>
         <div class="field">
             <label for="pickup_area">领取地点 <span>选填</span></label>
-            <input id="pickup_area" name="pickup_area" maxlength="100" placeholder="如 已交图书馆一楼服务台">
+            <input id="pickup_area" name="pickup_area" maxlength="100"
+                   value="{{ fields.get('pickup_area', '') }}" placeholder="如 已交图书馆一楼服务台">
         </div>
         <button class="button" type="submit">发布招领</button>
+        <p class="field-hint submit-status" role="status"></p>
     </form>
     {% endif %}
 </div>

@@ -7,16 +7,18 @@ from database import get_found_photo_name, list_found_items, list_recent_found_i
 from found_items import UPLOAD_DIR
 from image_search import rank_stored_items
 from logistic_ranker import load_ranker
+from routes.navigation import search_filters
 
 search_bp = Blueprint("search", __name__)
 
 
 @search_bp.get("/")
 def search_page():
-    query = request.args.get("q", "").strip()
-    raw_date = request.args.get("lost_on", "").strip()
-    lost_area = request.args.get("lost_area", "").strip()
-    form = {"query": query, "lost_on": raw_date, "lost_area": lost_area}
+    filters = search_filters(request.args)
+    query = filters.get("q", "")
+    raw_date = filters.get("lost_on", "")
+    lost_area = filters.get("lost_area", "")
+    form = {"query": query, "lost_on": raw_date, "lost_area": lost_area, "search_context": filters}
 
     if len(lost_area) > 100:
         return render_template("search.html", **form, error="丢失地点最多 100 字。"), 400
