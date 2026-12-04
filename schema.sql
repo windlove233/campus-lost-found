@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS found_items (
     image_embedding VARBINARY(2048) NOT NULL,
     author_id BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL DEFAULT NULL,
     UNIQUE KEY uq_found_photo (photo_name),
     CONSTRAINT fk_found_author FOREIGN KEY (author_id) REFERENCES student_accounts (id),
     CONSTRAINT ck_found_embedding CHECK (OCTET_LENGTH(image_embedding) = 2048)

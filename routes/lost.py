@@ -5,7 +5,7 @@ from mysql.connector import Error
 
 from database import connect_db, get_found_candidate, list_found_items
 from image_search import encode_text
-from lost_matches import get_seen_clues, mark_clue_seen, match_report
+from lost_matches import get_unread_alerts, mark_clue_seen, match_report
 from lost_reports import close_report, create_report, edit_report, get_report, list_reports
 from routes.accounts import check_csrf
 
@@ -36,12 +36,12 @@ def dashboard():
     active = [report for report in reports if not report["closed_at"]]
     if active:
         items = list_found_items()
-        seen = get_seen_clues(account_id)
+        unread = get_unread_alerts(account_id)
         min_cosine = current_app.config["SEARCH_MIN_COSINE"]
         for report in active:
             candidates = match_report(report, items, min_cosine)
             report["clue_count"] = len(candidates)
-            report["unread_count"] = sum(item["id"] not in seen[report["id"]] for item, _ in candidates)
+            report["unread_count"] = sum(item["id"] in unread[report["id"]] for item, _ in candidates)
     return render_template("lost_dashboard.html", reports=reports)
 
 
@@ -50,9 +50,9 @@ def report_page(report_id):
     report = read_owned_report(report_id)
     clues = []
     if not report["closed_at"]:
-        seen = get_seen_clues(g.account["id"])[report_id]
+        unread = get_unread_alerts(g.account["id"])[report_id]
         for item, _ in match_report(report, list_found_items(), current_app.config["SEARCH_MIN_COSINE"]):
-            clues.append((item, item["id"] not in seen))
+            clues.append((item, item["id"] in unread))
     return render_template("lost_detail.html", report=report, clues=clues)
 
 
@@ -141,7 +141,7 @@ def view_clue(report_id, item_id):
         matches = match_report(report, [item], current_app.config["SEARCH_MIN_COSINE"]) if item else []
         if not matches:
             abort(404)
-        mark_clue_seen(cursor, report_id, item_id, matches[0][1])
+        mark_clue_seen(cursor, report_id, item_id)
         connection.commit()
     return redirect(url_for("claims.item_page", item_id=item_id), code=303)
 

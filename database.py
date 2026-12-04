@@ -16,7 +16,7 @@ def connect_db():
 
 
 def insert_found_item(
-    photo_name: str, photo_clues: dict, embedding: bytes,
+    connection, photo_name: str, photo_clues: dict, embedding: bytes,
     *, author_id: int, found_on=None, found_area=None, pickup_area=None,
 ) -> int:
     sql = """
@@ -24,14 +24,11 @@ def insert_found_item(
             (photo_name, photo_clues, image_embedding, found_on, found_area, author_id, pickup_area)
         VALUES (%s, %s, %s, %s, %s, %s, %s)
     """
-    with connect_db() as connection:
-        with connection.cursor(prepared=True) as cursor:
-            cursor.execute(
-                sql, (photo_name, json.dumps(photo_clues), embedding, found_on, found_area, author_id, pickup_area)
-            )
-            item_id = cursor.lastrowid
-        connection.commit()
-    return item_id
+    with connection.cursor(prepared=True) as cursor:
+        cursor.execute(
+            sql, (photo_name, json.dumps(photo_clues), embedding, found_on, found_area, author_id, pickup_area)
+        )
+        return cursor.lastrowid
 
 
 def list_found_items():
@@ -40,6 +37,7 @@ def list_found_items():
                f.author_id, a.nickname AS author_nickname
         FROM found_items AS f
         LEFT JOIN student_accounts AS a ON a.id = f.author_id
+        WHERE f.deleted_at IS NULL
         ORDER BY f.id DESC
     """
     with connect_db() as connection:
@@ -54,6 +52,7 @@ def list_recent_found_items():
                f.author_id, a.nickname AS author_nickname
         FROM found_items AS f
         LEFT JOIN student_accounts AS a ON a.id = f.author_id
+        WHERE f.deleted_at IS NULL
         ORDER BY f.id DESC
         LIMIT 6
     """
@@ -67,7 +66,7 @@ def get_found_photo_name(item_id: int) -> str | None:
     with connect_db() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT photo_name FROM found_items WHERE id = %s",
+                "SELECT photo_name FROM found_items WHERE id = %s AND deleted_at IS NULL",
                 (item_id,),
             )
             row = cursor.fetchone()
@@ -77,6 +76,15 @@ def get_found_photo_name(item_id: int) -> str | None:
 def get_found_candidate(cursor, item_id):
     cursor.execute("""
         SELECT id, found_on, found_area, image_embedding
-        FROM found_items WHERE id = %s
+        FROM found_items WHERE id = %s AND deleted_at IS NULL
     """, (item_id,))
     return cursor.fetchone()
+
+
+def list_found_candidates(cursor, *, exclude_item_id=None):
+    sql = "SELECT id, found_on, found_area, image_embedding FROM found_items WHERE deleted_at IS NULL"
+    if exclude_item_id is None:
+        cursor.execute(sql)
+    else:
+        cursor.execute(sql + " AND id <> %s", (exclude_item_id,))
+    return cursor.fetchall()

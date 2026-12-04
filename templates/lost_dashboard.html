@@ -15,7 +15,7 @@
             {% if report.closed_at %}
                 <span>已找回</span>
             {% elif report.unread_count %}
-                <span>{{ report.unread_count }} 条新线索</span>
+                <span>{{ report.unread_count }} 条更匹配的新线索</span>
             {% else %}
                 <span>{{ report.clue_count }} 条可能的线索</span>
             {% endif %}

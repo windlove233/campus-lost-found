@@ -6,13 +6,20 @@
 <div class="publish-page">
     <a class="text-link back-link" href="{{ url_for('accounts.profile_page') }}">返回我的账号</a>
     <div class="page-heading"><h1>我的招领与找回</h1></div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
     <section class="claim-section" aria-labelledby="published-title">
         <h2 id="published-title">我发布的招领</h2>
         {% for item in items %}
-        <a class="panel claim-panel claim-row" href="{{ url_for('claims.item_page', item_id=item.id) }}">
-            <strong>{{ item.description or ("物品编号 #" ~ item.id) }}</strong>
+        <div class="panel claim-panel claim-row">
+            <a class="text-link" href="{{ url_for('claims.item_page', item_id=item.id) }}">
+                <strong>{{ item.description or ("物品编号 #" ~ item.id) }}</strong>
+            </a>
             {% if item.has_feedback %}<span>有人反馈已找回</span>{% endif %}
-        </a>
+            <a class="text-link" href="{{ url_for('claims.delete_item', item_id=item.id) }}"
+               aria-label="删除招领 {{ item.id }}">删除</a>
+        </div>
         {% else %}<p class="panel empty">还没有发布招领。</p>{% endfor %}
     </section>
     <section class="claim-section" aria-labelledby="recovered-title">

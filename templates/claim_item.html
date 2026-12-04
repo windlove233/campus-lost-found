@@ -30,7 +30,9 @@
             <p class="claim-note"><strong>你此前收到的交接安排</strong> {{ item.handoff_note }}</p>
         {% endif %}
     </section>
-    {% if g.account and g.account.id != item.author_id and item.my_status != "completed" %}
+    {% if g.account and g.account.id == item.author_id %}
+        <a class="button secondary-button claim-actions" href="{{ url_for('claims.delete_item', item_id=item.id) }}">删除招领</a>
+    {% elif g.account and item.my_status != "completed" %}
         <form class="claim-actions" method="post" action="{{ url_for('claims.recover_item', item_id=item.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="button">确认我已找回</button>

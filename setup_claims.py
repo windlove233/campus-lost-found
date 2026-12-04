@@ -22,6 +22,16 @@ def install_claims(connection):
                 ALTER TABLE found_items
                 ADD COLUMN pickup_area VARCHAR(100) NULL
             """)
+        cursor.execute("""
+            SELECT COUNT(*) FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE()
+            AND TABLE_NAME = 'found_items' AND COLUMN_NAME = 'deleted_at'
+        """)
+        if not cursor.fetchone()[0]:
+            cursor.execute("ALTER TABLE found_items ADD COLUMN deleted_at TIMESTAMP NULL DEFAULT NULL")
+        cursor.execute("""
+            GRANT UPDATE (deleted_at) ON campus_lost_found.found_items TO 'campus_app'@'localhost'
+        """)
         for statement in schema.split(";"):
             if any(statement.lstrip().startswith(f"CREATE TABLE IF NOT EXISTS {table} (") for table in tables):
                 cursor.execute(statement)
@@ -72,7 +82,8 @@ def install_lost_reports(cursor):
             ADD UNIQUE KEY uq_notification_pair (lost_report_id, found_item_id)
         """)
     cursor.execute("""
-        GRANT SELECT, INSERT, UPDATE (description, lost_on, lost_area, text_embedding, closed_at)
+        GRANT SELECT, INSERT, UPDATE (description, lost_on, lost_area, text_embedding, closed_at,
+                                     best_found_item_id, best_score, ranker_version)
         ON campus_lost_found.lost_reports TO 'campus_app'@'localhost'
     """)
     cursor.execute("""

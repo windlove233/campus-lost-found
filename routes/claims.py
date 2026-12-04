@@ -1,7 +1,7 @@
-from flask import Blueprint, abort, flash, g, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from mysql.connector import Error
 
-from item_claims import confirm_recovery, get_item, list_my_items
+from item_claims import confirm_recovery, delete_owned_item, get_item, list_my_items
 from routes.accounts import check_csrf
 
 
@@ -56,3 +56,25 @@ def my_items():
     except (Error, KeyError):
         abort(503, "暂时无法读取招领与找回记录。")
     return render_template("my_items.html", items=items, recoveries=recoveries)
+
+
+@claims_bp.route("/items/<int:item_id>/delete", methods=["GET", "POST"])
+def delete_item(item_id):
+    redirect_to_login = login_required(item_id)
+    if redirect_to_login is not None:
+        return redirect_to_login
+    user_id = g.account["id"]
+    try:
+        if request.method == "GET":
+            item = get_item(item_id, user_id)
+            if item is None or item["author_id"] != user_id:
+                abort(404)
+            return render_template("delete_found_item.html", item=item)
+        check_csrf()
+        delete_owned_item(item_id, user_id)
+    except LookupError:
+        abort(404)
+    except (Error, KeyError):
+        abort(503, "暂时无法删除招领，请稍后再试。")
+    flash("招领已删除。", "success")
+    return redirect(url_for("claims.my_items"), code=303)

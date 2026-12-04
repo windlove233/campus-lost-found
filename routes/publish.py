@@ -1,6 +1,6 @@
 from datetime import date
 
-from flask import Blueprint, g, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, g, redirect, render_template, request, url_for
 from mysql.connector import Error
 from PIL import Image
 
@@ -42,7 +42,7 @@ def publish_page():
         with Image.open(photo.stream, formats=["JPEG", "PNG", "WEBP", "BMP"]) as image:
             item_id, metadata = publish_found_item(
                 image, author_id=g.account["id"], found_on=found_on, found_area=found_area,
-                pickup_area=pickup_area,
+                pickup_area=pickup_area, min_cosine=current_app.config["SEARCH_MIN_COSINE"],
             )
     except (OSError, Image.DecompressionBombError):
         return render_template("publish.html", error="照片无法读取或保存。"), 400
