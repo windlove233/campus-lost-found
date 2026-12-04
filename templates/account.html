@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "unread-clues.html" import unread_clues %}
 
 {% block title %}我的账号 · 校园失物招领{% endblock %}
 
@@ -8,7 +9,7 @@
         <h1>我的账号</h1>
         {% if g.account %}<p>学号 {{ g.account.student_no }}</p>{% endif %}
         {% if g.account %}<a class="text-link" href="{{ url_for('claims.my_items') }}">我的招领与找回</a>{% endif %}
-        {% if g.account %}<a class="text-link claim-nav" href="{{ url_for('lost.dashboard') }}">我的寻物</a>{% endif %}
+        {% if g.account %}<a class="text-link claim-nav" href="{{ url_for('lost.dashboard') }}">我的寻物{{ unread_clues(unread_clue_count) }}</a>{% endif %}
     </div>
     {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
     {% if saved %}<p class="notice notice-success" role="status">昵称已保存。</p>{% endif %}

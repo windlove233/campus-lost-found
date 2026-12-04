@@ -4,7 +4,7 @@ from flask import Blueprint, abort, g, redirect, render_template, request, sessi
 from mysql.connector import Error
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from routes.navigation import search_filters
+from routes.navigation import item_navigation, search_filters
 from student_accounts import get_account, get_login_account, update_nickname
 
 
@@ -62,7 +62,9 @@ def login_page():
     if id_name and not 0 < (record_id or 0) < 2**64:
         intent, id_name = "", None
     destination_ids = {id_name: record_id} if id_name else {}
-    filters = search_filters(values) if intent in ("", "lost_new", "claim") else {}
+    filters = search_filters(values) if intent in ("", "lost_new") else {}
+    if intent == "claim":
+        filters = item_navigation(values)
     destination = url_for(LOGIN_DESTINATIONS.get(intent, "search.search_page"),
                           **destination_ids, **filters)
     form = {"intent": intent if intent in LOGIN_DESTINATIONS else "",

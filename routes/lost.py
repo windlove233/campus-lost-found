@@ -36,6 +36,22 @@ def database_unavailable(error):
     return render_template("lost_unavailable.html"), 503
 
 
+def current_unread_alerts():
+    if "unread_alerts" not in g:
+        g.unread_alerts = get_unread_alerts(g.account["id"], current_app.config["SEARCH_MIN_COSINE"])
+    return g.unread_alerts
+
+
+@lost_bp.app_context_processor
+def unread_navigation():
+    if g.get("account") is None:
+        return {"unread_clue_count": 0}
+    try:
+        return {"unread_clue_count": sum(map(len, current_unread_alerts().values()))}
+    except (Error, KeyError):
+        return {"unread_clue_count": 0}
+
+
 @lost_bp.get("/")
 def dashboard():
     account_id = g.account["id"]
@@ -43,12 +59,13 @@ def dashboard():
     active = [report for report in reports if not report["closed_at"]]
     if active:
         items = list_found_items()
-        unread = get_unread_alerts(account_id)
+        unread = current_unread_alerts()
         min_cosine = current_app.config["SEARCH_MIN_COSINE"]
         for report in active:
             candidates = match_report(report, items, min_cosine)
             report["clue_count"] = len(candidates)
             report["unread_count"] = sum(item["id"] in unread[report["id"]] for item, _ in candidates)
+        reports.sort(key=lambda report: not report.get("unread_count"))
     return render_template("lost_dashboard.html", reports=reports)
 
 
@@ -57,7 +74,7 @@ def report_page(report_id):
     report = read_owned_report(report_id)
     clues = []
     if not report["closed_at"]:
-        unread = get_unread_alerts(g.account["id"])[report_id]
+        unread = current_unread_alerts()[report_id]
         for item, _ in match_report(report, list_found_items(), current_app.config["SEARCH_MIN_COSINE"]):
             clues.append((item, item["id"] in unread))
     return render_template("lost_detail.html", report=report, clues=clues)
@@ -150,7 +167,7 @@ def view_clue(report_id, item_id):
             abort(404)
         mark_clue_seen(cursor, report_id, item_id)
         connection.commit()
-    return redirect(url_for("claims.item_page", item_id=item_id), code=303)
+    return redirect(url_for("claims.item_page", item_id=item_id, from_report=report_id), code=303)
 
 
 @lost_bp.post("/<int:report_id>/close")

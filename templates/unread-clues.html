@@ -1,0 +1,5 @@
+{% macro unread_clues(count) %}
+    {% if count %}
+        <span class="unread-clues"><span class="visually-hidden">未读线索 </span>{{ count }}</span>
+    {% endif %}
+{% endmacro %}

@@ -1,4 +1,5 @@
 <!doctype html>
+{% from "unread-clues.html" import unread_clues %}
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
@@ -26,6 +27,9 @@
             校园失物招领
         </a>
         <div class="header-actions">
+            <a class="top-my-lost" href="{{ url_for('lost.dashboard') }}"{% if request.blueprint == 'lost' %} aria-current="page"{% endif %}>
+                我的寻物{{ unread_clues(unread_clue_count) }}
+            </a>
             {% if g.account %}
                 <a class="account-link" href="{{ url_for('accounts.profile_page') }}">{{ g.account.nickname }}</a>
             {% else %}
@@ -41,7 +45,10 @@
     </main>
     <nav class="bottom" aria-label="快速操作">
         <a href="{{ home_url }}#search-form"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>搜失物</a>
-        <a href="{{ url_for('lost.dashboard') }}"{% if request.blueprint == 'lost' %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>我的寻物</a>
+        <a href="{{ url_for('lost.dashboard') }}"{% if request.blueprint == 'lost' %} aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
+            <span class="nav-label">我的寻物{{ unread_clues(unread_clue_count) }}</span>
+        </a>
         <a class="button" href="{{ publish_url }}"{% if request.endpoint == 'publish.publish_page' %} aria-current="page"{% endif %}>
             <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>发布招领
         </a>

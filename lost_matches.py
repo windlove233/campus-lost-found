@@ -34,15 +34,17 @@ def match_report(report, items, min_cosine):
     return sorted(candidates, key=lambda candidate: candidate[1], reverse=True)
 
 
-def get_unread_alerts(author_id):
+def get_unread_alerts(author_id, min_cosine):
     with connect_db() as connection, connection.cursor() as cursor:
         cursor.execute("""
             SELECT n.lost_report_id, n.found_item_id
             FROM match_notifications AS n
             JOIN lost_reports AS r ON r.id = n.lost_report_id
+            JOIN found_items AS f ON f.id = n.found_item_id
             WHERE r.author_id = %s AND r.closed_at IS NULL
-                AND n.ranker_version = %s AND n.read_at IS NULL
-        """, (author_id, ALERT_VERSION))
+                AND f.deleted_at IS NULL AND n.ranker_version = %s
+                AND n.read_at IS NULL AND n.score > %s
+        """, (author_id, ALERT_VERSION, min_cosine))
         unread = defaultdict(set)
         for report_id, item_id in cursor:
             unread[report_id].add(item_id)

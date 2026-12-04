@@ -10,7 +10,7 @@
     </div>
     <section class="claim-section" aria-label="寻物记录">
         {% for report in reports %}
-        <a class="panel claim-panel claim-row" href="{{ url_for('lost.report_page', report_id=report.id) }}">
+        <a class="panel claim-panel claim-row{% if report.unread_count %} unread-report{% endif %}" href="{{ url_for('lost.report_page', report_id=report.id) }}">
             <strong>{{ report.description }}</strong>
             {% if report.closed_at %}
                 <span>已找回</span>
