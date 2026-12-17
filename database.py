@@ -5,28 +5,29 @@ import mysql.connector
 
 
 def connect_db():
+    demo = os.environ.get("CAMPUS_COURSE_DEMO") == "1"
     return mysql.connector.connect(
         host="127.0.0.1",
         port=3306,
-        user="campus_app",
-        password=os.environ["CAMPUS_DB_PASSWORD"],
-        database="campus_lost_found",
+        user="campus_course_app" if demo else "campus_app",
+        password=os.environ["CAMPUS_COURSE_PASSWORD" if demo else "CAMPUS_DB_PASSWORD"],
+        database="campus_course_demo" if demo else "campus_lost_found",
         use_pure=True,
     )
 
 
 def insert_found_item(
     connection, photo_name: str, photo_clues: dict, embedding: bytes,
-    *, author_id: int, found_on=None, found_area=None, pickup_area=None,
+    *, author_id: int, found_on=None, found_area=None, pickup_area=None, contact_info=None,
 ) -> int:
     sql = """
         INSERT INTO found_items
-            (photo_name, photo_clues, image_embedding, found_on, found_area, author_id, pickup_area)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
+            (photo_name, photo_clues, image_embedding, found_on, found_area, author_id, pickup_area, contact_info)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
     """
     with connection.cursor(prepared=True) as cursor:
         cursor.execute(
-            sql, (photo_name, json.dumps(photo_clues), embedding, found_on, found_area, author_id, pickup_area)
+            sql, (photo_name, json.dumps(photo_clues), embedding, found_on, found_area, author_id, pickup_area, contact_info)
         )
         return cursor.lastrowid
 

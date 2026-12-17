@@ -8,6 +8,9 @@
         <h1>我的寻物</h1>
         <a class="button" href="{{ url_for('lost.new_report') }}">发布寻物</a>
     </div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
     <section class="claim-section" aria-label="寻物记录">
         {% for report in reports %}
         <a class="panel claim-panel claim-row{% if report.unread_count %} unread-report{% endif %}" href="{{ url_for('lost.report_page', report_id=report.id) }}">

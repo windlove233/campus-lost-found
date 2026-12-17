@@ -18,11 +18,14 @@ DATABASE_ERRORS = {
 
 
 def main():
-    if not os.environ.get("CAMPUS_DB_PASSWORD"):
-        password = getpass("MySQL 应用账号 campus_app 的密码：")
+    demo = os.environ.get("CAMPUS_COURSE_DEMO") == "1"
+    key = "CAMPUS_COURSE_PASSWORD" if demo else "CAMPUS_DB_PASSWORD"
+    user = "campus_course_app" if demo else "campus_app"
+    if not os.environ.get(key):
+        password = getpass(f"MySQL 应用账号 {user} 的密码：")
         if not password:
             raise SystemExit("未输入数据库密码。")
-        os.environ["CAMPUS_DB_PASSWORD"] = password
+        os.environ[key] = password
 
     try:
         with connect_db() as connection:
@@ -31,6 +34,8 @@ def main():
                 account_count = cursor.fetchone()[0]
     except Error as error:
         reason = DATABASE_ERRORS.get(error.errno, "无法读取项目账号库。")
+        if demo:
+            reason = "请检查课程库、campus_course_app 密码和本机 MySQL 服务。"
         raise SystemExit(f"{reason} MySQL 错误码 {error.errno}。") from None
 
     print(f"账号库已连接，共 {account_count} 个账号。")

@@ -10,6 +10,7 @@ from routes.lost import lost_bp
 from routes.search import search_bp
 
 from routes.publish import publish_bp
+from routes.stats import stats_bp
 
 app = Flask(__name__)
 app.jinja_env.globals["campus_place_groups"] = PLACE_GROUPS
@@ -27,3 +28,4 @@ app.register_blueprint(claims_bp)
 app.register_blueprint(lost_bp)
 app.register_blueprint(search_bp)
 app.register_blueprint(publish_bp)
+app.register_blueprint(stats_bp)

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}校园统计 · 校园失物招领{% endblock %}
+{% block content %}
+<div class="publish-page">
+    <a class="text-link back-link" href="{{ url_for('search.search_page') }}">返回首页</a>
+    <div class="page-heading"><h1>校园统计</h1></div>
+    {% if counts %}
+    <section class="panel claim-panel">
+        {% for label, value in [('在架招领', counts.available), ('正在寻找', counts.active), ('累计找回反馈', counts.feedback)] %}
+        <div class="section-heading"><h2>{{ label }}</h2><strong class="item-score">{{ value }} 条</strong></div>
+        {% endfor %}
+        <p class="field-hint">反馈按人次统计，同一物品可能收到多条反馈。</p>
+    </section>
+    <section class="claim-section">
+        <h2>拾取地点前五名</h2>
+        <p class="field-hint">按在架招领的拾取地点分组，不计未填写地点的记录。</p>
+        {% for row in places %}
+        <div class="panel claim-panel">
+            <div class="section-heading"><strong class="lost-description">{{ row.area }}</strong><span>{{ row.total }} 件</span></div>
+            <progress style="width:100%" max="{{ places[0].total }}" value="{{ row.total }}" aria-label="{{ row.area }}"></progress>
+        </div>
+        {% else %}<p class="panel empty">暂时没有可统计的地点。</p>{% endfor %}
+    </section>
+    {% else %}<p class="notice notice-error">暂时无法读取统计数据，请稍后再试。</p>{% endif %}
+</div>
+{% endblock %}

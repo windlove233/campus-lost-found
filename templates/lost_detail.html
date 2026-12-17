@@ -25,6 +25,7 @@
             </form>
         </div>
         {% endif %}
+        <a class="text-link claim-actions" href="{{ url_for('lost.delete_page', report_id=report.id) }}">删除寻物</a>
     </section>
     {% if not report.closed_at %}
     <section class="claim-section" aria-labelledby="clues-title">

@@ -15,6 +15,7 @@ DATABASE = "campus_lost_found"
 
 
 def prepare_test_accounts(path: Path = TEST_ACCOUNTS) -> list[dict]:
+    path.parent.mkdir(exist_ok=True, parents=True)
     try:
         with path.open("x", encoding="utf-8") as file:
             accounts = [

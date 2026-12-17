@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "campus-place-picker.html" import campus_place_picker %}
 
-{% block title %}发布招领 · 校园失物招领{% endblock %}
+{% block title %}{{ "编辑招领" if item else "发布招领" }} · 校园失物招领{% endblock %}
 {% block scripts %}
 <script defer src="{{ url_for('static', filename='js/photo-picker.js') }}"></script>
 <script defer src="{{ url_for('static', filename='js/campus-place-picker.js') }}"></script>
@@ -12,8 +12,8 @@
 <div class="publish-page">
     <a class="text-link back-link" href="{{ url_for('search.search_page') }}">返回搜索</a>
     <div class="page-heading">
-        <h1>发布招领</h1>
-        <p>上传一张清晰的物品照片，帮助失主识别。</p>
+        <h1>{{ "编辑招领" if item else "发布招领" }}</h1>
+        <p>{{ "不选新照片会保留原图。更换照片后会重新匹配寻物。" if item else "上传一张清晰的物品照片，帮助失主识别。" }}</p>
     </div>
 
     {% if error %}
@@ -22,12 +22,13 @@
 
     {% if g.account %}
     {% set fields = values|default({}) %}
-    <form class="panel publish-form" method="post" action="{{ url_for('publish.publish_page') }}"
+    <form class="panel publish-form" method="post"
           enctype="multipart/form-data" data-submit-label="正在上传并识别照片，请稍候。">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <p class="field-hint">发布人 {{ g.account.nickname }}</p>
         <div class="field">
-            <p class="field-label">物品照片 <span>必填</span></p>
+            <p class="field-label">物品照片 <span>{{ "选填" if item else "必填" }}</span></p>
+            {% if item %}<img class="upload-preview" src="{{ url_for('search.found_photo', item_id=item.id) }}" alt="当前照片">{% endif %}
             <div class="upload-box">
                 <label class="photo-picker" for="photo">
                     <span class="button picker-button">
@@ -35,7 +36,7 @@
                         <span id="photo-action">选择照片</span>
                     </span>
                     <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp,.bmp"
-                           aria-describedby="photo-hint photo-name" required>
+                           aria-describedby="photo-hint photo-name" {% if not item %}required{% endif %}>
                 </label>
                 <p id="photo-name" class="photo-name" role="status">尚未选择照片</p>
                 <p id="photo-hint" class="field-hint">支持 JPG、PNG、WebP 和 BMP</p>
@@ -54,7 +55,14 @@
             <input id="pickup_area" name="pickup_area" maxlength="100"
                    value="{{ fields.get('pickup_area', '') }}" placeholder="如 已交图书馆一楼服务台">
         </div>
-        <button class="button" type="submit">发布招领</button>
+        <div class="field">
+            <label for="contact_info">联系方式 <span>选填</span></label>
+            <input id="contact_info" name="contact_info" maxlength="120" autocomplete="off"
+                   value="{{ fields.get('contact_info', '') }}" placeholder="微信、电话或服务台联系方式"
+                   aria-describedby="contact-hint">
+            <p id="contact-hint" class="field-hint">所有已登录用户都能在详情页查看。留空即可不展示。</p>
+        </div>
+        <button class="button" type="submit">{{ "保存修改" if item else "发布招领" }}</button>
         <p class="field-hint submit-status" role="status"></p>
     </form>
     {% endif %}

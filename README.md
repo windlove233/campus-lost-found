@@ -77,3 +77,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-chinese-clip.ps1
 $env:CAMPUS_SEARCH_MIN_COSINE = "0.35"
 .\.venv\Scripts\python.exe .\run_local.py
 ```
+
+## 数据库课程演示
+
+见 [独立课程库与 Workbench 演示步骤](course_db/README.md)。已有项目库需要更新时运行 setup_claims.py，再启动 run_local.py。课程演示可单独使用 course_demo.py。
+
+发布招领时可以选填联系方式，所有已登录用户均可在招领详情中查看。发布者在详情页可以编辑地点、照片与联系方式，清空联系方式后保存即可取消展示。寻物详情提供永久删除和结束寻物两种操作。首页的校园统计列出在架招领、活跃寻物、累计反馈和拾取地点分布。

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}删除寻物 · 校园失物招领{% endblock %}
+{% block content %}
+<div class="publish-page">
+    <div class="page-heading"><h1>删除寻物</h1><p class="lost-description">{{ report.description }}</p></div>
+    <form class="panel claim-panel" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p>这条寻物和相关提醒将永久删除，无法恢复。其他同学的招领不会受影响。</p>
+        <div class="claim-actions">
+            <a class="button secondary-button" href="{{ url_for('lost.report_page', report_id=report.id) }}">取消</a>
+            <button class="button" type="submit">确认删除</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

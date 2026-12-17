@@ -111,7 +111,7 @@ def remove_item_from_matches(cursor, item_id):
     """, (item_id, ALERT_VERSION))
     reports = cursor.fetchall()
     if reports:
-        candidates = list_found_candidates(cursor)
+        candidates = list_found_candidates(cursor, exclude_item_id=item_id)
         for report in reports:
             best_id, score = best_candidate(report, candidates)
             cursor.execute("""

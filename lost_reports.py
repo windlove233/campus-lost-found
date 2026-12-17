@@ -69,3 +69,12 @@ def close_report(report_id, author_id):
             WHERE id = %s AND author_id = %s AND closed_at IS NULL
         """, (report_id, author_id))
         connection.commit()
+
+
+def delete_report(report_id, author_id):
+    with matching_write() as connection, connection.cursor(dictionary=True) as cursor:
+        if get_report(cursor, report_id, author_id, lock=True) is None:
+            raise LookupError
+        cursor.execute("DELETE FROM match_notifications WHERE lost_report_id = %s", (report_id,))
+        cursor.execute("DELETE FROM lost_reports WHERE id = %s AND author_id = %s",
+                       (report_id, author_id))

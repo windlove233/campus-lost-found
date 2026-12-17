@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS found_items (
     found_on DATE NULL,
     found_area VARCHAR(100) NULL,
     pickup_area VARCHAR(100) NULL,
+    contact_info VARCHAR(120) NULL,
     photo_clues JSON NOT NULL,
     image_embedding VARBINARY(2048) NOT NULL,
     author_id BIGINT UNSIGNED NULL,

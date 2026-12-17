@@ -30,11 +30,18 @@
         <p class="item-info">拾取日期 {{ item.found_on or "未填写" }}</p>
         <p class="item-info">拾取地点 {{ item.found_area or "未填写" }}</p>
         <p class="claim-note"><strong>领取地点</strong> {{ item.pickup_area or "未提供" }}</p>
+        {% if item.has_contact %}
+        <p class="claim-note"><strong>联系方式</strong>
+            {% if g.account %}<span class="lost-description">{{ item.contact_info }}</span>
+            {% else %}<a class="text-link" href="{{ url_for('accounts.login_page', intent='claim', item_id=item.id, **search_context) }}">登录查看联系方式</a>{% endif %}
+        </p>
+        {% endif %}
         {% if item.my_status in ("approved", "completed") and item.handoff_note %}
             <p class="claim-note"><strong>你此前收到的交接安排</strong> {{ item.handoff_note }}</p>
         {% endif %}
     </section>
     {% if g.account and g.account.id == item.author_id %}
+        <a class="button secondary-button claim-actions" href="{{ url_for('publish.edit_item', item_id=item.id) }}">编辑招领</a>
         <a class="button secondary-button claim-actions" href="{{ url_for('claims.delete_item', item_id=item.id, from_report=source_report_id, **search_context) }}">删除招领</a>
     {% elif g.account and item.my_status != "completed" %}
         <form class="claim-actions" method="post" action="{{ url_for('claims.recover_item', item_id=item.id, from_report=source_report_id, **search_context) }}">

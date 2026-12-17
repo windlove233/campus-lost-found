@@ -6,6 +6,8 @@ def get_item(item_id: int, viewer_id: int | None):
     with connect_db() as connection, connection.cursor(dictionary=True) as cursor:
         cursor.execute("""
             SELECT f.id, f.description, f.found_on, f.found_area, f.pickup_area, f.author_id,
+                   CASE WHEN %s IS NOT NULL THEN f.contact_info END AS contact_info,
+                   (NULLIF(f.contact_info, '') IS NOT NULL) AS has_contact,
                    a.nickname AS author_nickname, mine.status AS my_status, mine.handoff_note,
                    EXISTS(SELECT 1 FROM item_claims AS reports
                           WHERE reports.found_item_id = f.id AND reports.status = 'completed') AS has_feedback
@@ -13,7 +15,7 @@ def get_item(item_id: int, viewer_id: int | None):
             LEFT JOIN student_accounts AS a ON a.id = f.author_id
             LEFT JOIN item_claims AS mine ON mine.found_item_id = f.id AND mine.claimant_id = %s
             WHERE f.id = %s AND f.deleted_at IS NULL
-        """, (viewer_id, item_id))
+        """, (viewer_id, viewer_id, item_id))
         return cursor.fetchone()
 
 

@@ -6,7 +6,7 @@ from mysql.connector import Error
 from database import connect_db, get_found_candidate, list_found_items
 from image_search import encode_text
 from lost_matches import get_unread_alerts, mark_clue_seen, match_report
-from lost_reports import close_report, create_report, edit_report, get_report, list_reports
+from lost_reports import close_report, create_report, delete_report, edit_report, get_report, list_reports
 from routes.accounts import check_csrf
 from routes.navigation import search_filters
 
@@ -179,3 +179,16 @@ def finish_report(report_id):
         abort(404)
     flash("已标记为找回。", "success")
     return redirect(url_for("lost.report_page", report_id=report_id), code=303)
+
+
+@lost_bp.route("/<int:report_id>/delete", methods=["GET", "POST"])
+def delete_page(report_id):
+    if request.method == "GET":
+        return render_template("delete_report.html", report=read_owned_report(report_id))
+    check_csrf()
+    try:
+        delete_report(report_id, g.account["id"])
+    except LookupError:
+        abort(404)
+    flash("寻物及对应提醒已删除。", "success")
+    return redirect(url_for("lost.dashboard"), code=303)

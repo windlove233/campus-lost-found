@@ -49,6 +49,7 @@
 
 <section class="catalog" id="catalog" aria-labelledby="catalog-title">
     <div class="section-heading">
+        <a class="text-link" href="{{ url_for('stats.overview') }}">校园统计</a>
         <h2 id="catalog-title">{{ "搜索结果" if query else "近期招领" }}</h2>
         {% if min_cosine is defined or entries %}<p>{{ entries|length }} 条</p>{% endif %}
     </div>
